@@ -8,8 +8,8 @@ fashion film y menos relato. La que habla sigue siendo la amiga.
 
 | Frase | Audio | Dura | Dónde va |
 |---|---|---|---|
-| **A, al principio** | `voz_01c_despertar` | 4,7 s | Sobre los planos 3 y 4 (el pañuelo y la cartera), unos 4 segundos después de arrancar. |
-| **B, al final** | `voz_08_cierre` | 5,8 s | Sobre los planos 58 a 60 (el abrazo, el baile y el final), terminando justo al cierre. |
+| **A, al principio** | `voz_01c_despertar` | 4,7 s | Sobre los planos 1 y 2 (la llegada a la garden party), apenas arranca el film. |
+| **B, al final** | `voz_08_cierre` | 5,8 s | Sobre los planos 49 a 51 (el abrazo, el baile y el final), terminando justo al cierre. |
 
 **A:** "A Lourdes le gusta un poco todo, y cuando una fiesta termina, ya hay otra."
 
@@ -24,9 +24,7 @@ Estos audios quedan guardados, pero fuera del film por ahora: `voz_01a_despertar
 `voz_02_garden`, `voz_03_carnaval`, `voz_04_mar`, `voz_05_rooftop`,
 `voz_06_playa` y `voz_07_encuentro`.
 
-**Pendiente de decidir:** `voz_01b_mensaje_celular` ("Lourdes, ¿dónde estás?").
-No es narración sino un mensaje de voz dentro de la escena (plano 2), así que
-puede quedarse o no.
+`voz_01b_mensaje_celular` queda descartado: ya no hay despertar ni celular.
 
 ---
 

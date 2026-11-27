@@ -168,6 +168,7 @@
         <div><b id="sala-code">····</b><span id="conn-count">0 conectados</span></div>
       </div>
       <button class="ghost small" id="btn-save">Guardar en la planilla</button>
+      <span id="new-game"></span>
       <button class="ghost small" id="btn-full">Pantalla completa</button>
     </div>
   </header>
@@ -186,7 +187,6 @@
         <p class="label">Conectados · <span class="joined-count" id="joined-count">0</span></p>
         <div class="joined" id="joined"></div>
         <p class="hint" style="margin-top:18px">No hace falta cuenta: cada uno pone su nombre y listo.</p>
-        <p style="margin-top:18px"><span id="reset-sala"></span></p>
       </div>
     </div>
   </section>
@@ -200,7 +200,6 @@
       </div>
       <div class="head-actions">
         <button class="primary small" id="btn-spin">Girar la ruleta</button>
-        <span id="reset-trivia"></span>
       </div>
     </div>
     <div class="trivia-grid">
@@ -371,13 +370,13 @@
     } catch (e) {}
   };
 
-  function resetControl(slotId, label, onYes) {
+  function resetControl(slotId, label, onYes, question) {
     var slot = $(slotId);
     function idle() { slot.innerHTML = ""; var b = el("button", "ghost small", label); b.onclick = ask; slot.appendChild(b); }
     function ask() {
       slot.innerHTML = "";
       var box = el("span", "confirm-inline");
-      box.appendChild(el("span", null, "¿Seguro?"));
+      box.appendChild(el("span", null, question || "¿Seguro?"));
       var y = el("button", "danger small", "Sí"), n = el("button", "ghost small", "No");
       y.onclick = function () { onYes(); idle(); };
       n.onclick = idle;
@@ -597,14 +596,28 @@
     if (left <= 0) reveal();
   }, 250);
 
-  resetControl("reset-trivia", "Reiniciar trivia", function () {
-    db.remove(base + "/rounds").then(function () { return db.remove(base + "/answers"); })
-      .then(function () { return db.remove(base + "/scores"); }).then(function () { return setState({ phase: "board" }); });
-  });
-  resetControl("reset-sala", "Crear sala nueva", function () {
-    try { localStorage.removeItem("ld-sala"); } catch (e) {}
-    openSala(true).catch(showErr);
-  });
+  // ---------- nueva partida ----------
+  // primero guarda todo en la planilla; si eso falla, no se cierra nada
+  function newGame() {
+    if (!db) return;
+    var old = sala;
+    status("Guardando la partida en la planilla…");
+    saveSheet().then(function (ok) {
+      if (!ok) throw new Error("save");
+      return db.closeRoom();
+    }).then(function () {
+      try { localStorage.removeItem("ld-sala"); localStorage.removeItem("ld-host-" + old); } catch (e) {}
+      local.pilIndex = 0; saveLocal();
+      return openSala(true);
+    }).then(function () {
+      status(null);
+      showTabLocal("entrar");
+      saveBtn.textContent = "Guardar en la planilla";
+    }).catch(function () {
+      status("No se pudo guardar en la planilla, así que la partida sigue abierta. Revisá la conexión y probá de nuevo.");
+    });
+  }
+  resetControl("new-game", "Nueva partida", newGame, "Se guarda todo en la planilla y se abre una sala nueva con otro QR. ¿Seguimos?");
 
   function countOf(key) { var n = S.voteCounts[key]; return typeof n === "number" ? n : 0; }
   function votesLabel(n) { return n + (n === 1 ? " voto" : " votos"); }
@@ -670,7 +683,8 @@
   }
   var saveBtn = $("btn-save"), saveTimer = null;
   function saveSheet() {
-    if (!db) return;
+    if (!db) return Promise.resolve(false);
+    clearTimeout(saveTimer);
     saveBtn.disabled = true; saveBtn.textContent = "Guardando…";
     // los votos de las encuestas no pasan por esta pantalla: el script los escribe directo en la planilla
     var labels = {
@@ -678,12 +692,21 @@
       scale: LD.SCALE,
       pillars: LD.PILLARS.map(function (p) { return { tag: p.tag, q: p.q, opts: p.opts }; })
     };
-    db.exportTables(buildTables(), labels).then(function () {
+    var list = ranked();
+    var summary = {
+      players: list.length,
+      rounds: Object.keys(S.rounds).filter(function (k) { return S.rounds[k] && S.rounds[k].done; }).length,
+      answers: Object.keys(S.answers).reduce(function (n, k) { return n + Object.keys(S.answers[k] || {}).length; }, 0),
+      leader: list.length && list[0].score > 0 ? list.filter(function (p) { return p.pos === 1; }).map(function (p) { return p.name; }).join(", ") : ""
+    };
+    return db.exportTables(buildTables(), labels, summary).then(function () {
       var d = new Date();
       saveBtn.textContent = "Guardado " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
+      return true;
     }, function () {
       saveBtn.textContent = "No se pudo guardar · reintentar";
-    }).then(function () { saveBtn.disabled = false; });
+      return false;
+    }).then(function (ok) { saveBtn.disabled = false; return ok; });
   }
   function autoSave(ms) { clearTimeout(saveTimer); saveTimer = setTimeout(saveSheet, ms || 2500); }
   saveBtn.onclick = saveSheet;

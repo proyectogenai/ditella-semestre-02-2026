@@ -146,10 +146,17 @@
 
   function render() {
     if (!S.state || !uid) return;
+    var st = S.state;
+    if (st.phase === "fin") {
+      $("nav").hidden = true;
+      return view("fin", function () {
+        screen.appendChild(el("p", "big", "Esta partida terminó."));
+        screen.appendChild(el("p", "hint", "Si arranca una nueva, escaneá el QR que aparece en la pantalla del aula."));
+      });
+    }
     renderMe();
     $("nav").hidden = !S.me;
     if (!S.me) return renderJoin();
-    var st = S.state;
     var live = st.phase === "question" || st.phase === "reveal";
     watchAnswer(live ? st.key : null);
     // cuando arranca una pregunta nueva, se va a la trivia aunque estén en la encuesta

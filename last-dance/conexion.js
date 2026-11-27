@@ -159,8 +159,12 @@ window.LD = window.LD || {};
         if (m) return call({ a: "clear", s: sala, k: secret, q: m[1] || "*" }).catch(function () {});
         after(path); return Promise.resolve();
       },
-      exportTables: function (tables, labels) {
-        return call({ a: "export", s: sala, k: secret }, { tables: tables, labels: labels }).then(function (j) { if (!j.ok) throw new Error(j.error); });
+      closeRoom: function () {
+        stopped = true; clearTimeout(pushTimer);
+        return call({ a: "close", s: sala, k: secret }).then(function (j) { if (!j.ok) throw new Error(j.error); });
+      },
+      exportTables: function (tables, labels, summary) {
+        return call({ a: "export", s: sala, k: secret }, { tables: tables, labels: labels, summary: summary }).then(function (j) { if (!j.ok) throw new Error(j.error); });
       },
       TS: TS,
       now: now,

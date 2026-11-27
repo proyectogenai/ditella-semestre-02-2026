@@ -8,6 +8,8 @@
 //
 // Durante el juego los datos viven en la memoria del script (rápido). El botón
 // "Guardar en la planilla" de la pantalla del docente vuelca todo en hojas de esta planilla.
+// Los votos de las encuestas son privados: el script nunca los devuelve a ninguna página,
+// solo los escribe en la planilla, así que únicamente los ve quien tiene acceso a ella.
 
 var PROPS = PropertiesService.getScriptProperties();
 var CACHE = CacheService.getScriptCache();
@@ -120,7 +122,11 @@ function handle_(p, body) {
 
       case "export":
         checkHost_(s, p.k);
-        exportTables_(s, body.tables || {});
+        var tables = body.tables || {};
+        delete tables.Expectativa; delete tables.Pilares;
+        var votes = votesTables_(s, body.labels || {});
+        Object.keys(votes).forEach(function (t) { tables[t] = votes[t]; });
+        exportTables_(s, tables);
         return out_({ ok: true });
     }
     return out_({ ok: false, error: "accion" });
@@ -131,7 +137,7 @@ function handle_(p, body) {
 
 function collect_(s) {
   var all = PROPS.getProperties();
-  var res = { players: {}, answers: {}, votes: {} };
+  var res = { players: {}, answers: {}, voteCounts: {} };
   Object.keys(all).forEach(function (name) {
     var parts = name.split(":");
     if (parts[1] !== s) return;
@@ -141,10 +147,33 @@ function collect_(s) {
     else if (parts[0] === "ans" && parts.length === 4) {
       (res.answers[parts[2]] = res.answers[parts[2]] || {})[parts[3]] = val;
     } else if (parts[0] === "vot" && parts.length === 4) {
-      (res.votes[parts[2]] = res.votes[parts[2]] || {})[parts[3]] = val;
+      res.voteCounts[parts[2]] = (res.voteCounts[parts[2]] || 0) + 1;
     }
   });
   return res;
+}
+
+function votesTables_(s, labels) {
+  var all = PROPS.getProperties(), votes = {};
+  Object.keys(all).forEach(function (name) {
+    var parts = name.split(":");
+    if (parts[0] !== "vot" || parts[1] !== s || parts.length !== 4) return;
+    try { (votes[parts[2]] = votes[parts[2]] || []).push(JSON.parse(all[name])); } catch (e) {}
+  });
+  var scale = labels.scale || ["1", "2", "3", "4", "5"];
+  var exp = [["Pregunta", "Al empezar (1 a 5)", "Hoy (1 a 5)", "Al empezar", "Hoy"]];
+  (labels.expect || []).forEach(function (e) {
+    (votes["exp-" + e.id] || []).forEach(function (x) {
+      exp.push([e.q, x.b != null ? x.b + 1 : "", x.a != null ? x.a + 1 : "", x.b != null ? scale[x.b] : "", x.a != null ? scale[x.a] : ""]);
+    });
+  });
+  var pil = [["Pilar", "Pregunta", "Opción", "Votos"]];
+  (labels.pillars || []).forEach(function (p, i) {
+    var c = [0, 0, 0, 0];
+    (votes["pil-" + i] || []).forEach(function (x) { if (x.o >= 0 && x.o < 4) c[x.o]++; });
+    (p.opts || []).forEach(function (o, j) { pil.push([p.tag, p.q, "ABCD"[j] + " · " + o, c[j]]); });
+  });
+  return { Expectativa: exp, Pilares: pil };
 }
 
 function exportTables_(s, tables) {

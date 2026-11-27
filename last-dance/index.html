@@ -224,11 +224,9 @@
     <div class="section-head">
       <div>
         <h2>Expectativa vs. realidad</h2>
-        <p>Abrí una pregunta y en los celulares aparece con dos escalas: cómo lo veían al empezar la materia y cómo lo ven hoy. Los votos son privados y los resultados quedan ocultos hasta que los muestres.</p>
+        <p>Abrí una pregunta y en los celulares aparece con dos escalas: cómo lo veían al empezar la materia y cómo lo ven hoy. Los votos son privados: acá solo se ve cuántos votaron, y los resultados quedan únicamente en la planilla.</p>
       </div>
       <div class="head-actions">
-        <div class="legend"><span><i style="background:var(--grey)"></i>Al empezar</span><span><i style="background:var(--accent)"></i>Hoy</span></div>
-        <button class="small" id="btn-priv-exp"></button>
       </div>
     </div>
     <div class="exp-grid" id="exp-grid"></div>
@@ -239,9 +237,8 @@
     <div class="section-head">
       <div>
         <h2>Lo que se llevan</h2>
-        <p>Cinco pilares de la materia. Abrí la votación, charlen el resultado y después mostrá el cierre, que también aparece en los celulares.</p>
+        <p>Cinco pilares de la materia. Abrí la votación, charlen las opciones y después mostrá el cierre, que también aparece en los celulares. Los votos son privados y quedan únicamente en la planilla.</p>
       </div>
-      <div class="head-actions"><button class="small" id="btn-priv-pil"></button></div>
     </div>
     <div class="pillar-steps" id="pillar-steps"></div>
     <div class="card pillar" id="pillar"></div>
@@ -288,9 +285,9 @@
 
   var db = null;
   var sala = null, base = null;
-  var S = { state: { phase: "lobby" }, players: {}, rounds: {}, answers: {}, votes: {} };
-  var local = { tab: "entrar", showExp: false, showPil: false, pilIndex: 0 };
-  try { var saved = JSON.parse(localStorage.getItem("ld-host-ui")); if (saved) { local.showExp = !!saved.showExp; local.showPil = !!saved.showPil; local.pilIndex = saved.pilIndex || 0; } } catch (e) {}
+  var S = { state: { phase: "lobby" }, players: {}, rounds: {}, answers: {}, voteCounts: {} };
+  var local = { tab: "entrar", pilIndex: 0 };
+  try { var saved = JSON.parse(localStorage.getItem("ld-host-ui")); if (saved) { local.pilIndex = saved.pilIndex || 0; } } catch (e) {}
   function saveLocal() { try { localStorage.setItem("ld-host-ui", JSON.stringify(local)); } catch (e) {} }
 
   function status(msg) { var s = $("status"); if (!msg) { s.hidden = true; return; } s.hidden = false; s.innerHTML = ""; s.appendChild(el("div", "banner", msg)); }
@@ -322,7 +319,7 @@
   function startSala(code) {
     unsubs.forEach(function (u) { u(); }); unsubs = [];
     sala = code; base = "rooms/" + code;
-    S = { state: { phase: "lobby" }, players: {}, rounds: {}, answers: {}, votes: {} };
+    S = { state: { phase: "lobby" }, players: {}, rounds: {}, answers: {}, voteCounts: {} };
     $("sala-code").textContent = code;
     $("sala-big").textContent = code;
     var url = new URL("jugar.html?sala=" + code + LD.apiParam, location.href).href;
@@ -334,7 +331,7 @@
     unsubs.push(db.on(base + "/players", function (v) { S.players = v || {}; renderPlayers(); renderRanking(); }));
     unsubs.push(db.on(base + "/rounds", function (v) { S.rounds = v || {}; renderBoard(); renderRanking(); renderModal(); }));
     unsubs.push(db.on(base + "/answers", function (v) { S.answers = v || {}; renderModal(); renderRanking(); }));
-    unsubs.push(db.on(base + "/votes", function (v) { S.votes = v || {}; renderExp(); renderPillar(); }));
+    unsubs.push(db.on(base + "/voteCounts", function (v) { S.voteCounts = v || {}; renderExp(); renderPillar(); }));
     renderAll();
   }
 
@@ -606,17 +603,8 @@
     openSala(true).catch(showErr);
   });
 
-  // ---------- privacidad ----------
-  function privButton(id, key, rerender) {
-    var b = $(id);
-    function paint() {
-      b.innerHTML = "";
-      b.append(el("span", "lock" + (local[key] ? "" : " on"), local[key] ? "visible" : "privado"), document.createTextNode(local[key] ? "Ocultar resultados" : "Mostrar resultados"));
-      b.setAttribute("aria-pressed", local[key] ? "true" : "false");
-    }
-    b.onclick = function () { local[key] = !local[key]; saveLocal(); paint(); rerender(); };
-    paint();
-  }
+  function countOf(key) { var n = S.voteCounts[key]; return typeof n === "number" ? n : 0; }
+  function votesLabel(n) { return n + (n === 1 ? " voto" : " votos"); }
 
   // ---------- expectativa ----------
   function renderExp() {
@@ -624,39 +612,15 @@
     var st = S.state;
     LD.EXPECT.forEach(function (e, i) {
       var isOpen = st.phase === "exp" && st.idx === i;
-      var v = S.votes["exp-" + e.id] || {};
-      var ids = Object.keys(v);
+      var n = countOf("exp-" + e.id);
       var card = el("div", "card exp-card" + (isOpen ? " open" : ""));
       card.appendChild(el("h3", null, e.q));
       var top = el("div", "exp-top");
-      top.appendChild(el("span", "count", ids.length + (ids.length === 1 ? " respuesta" : " respuestas")));
+      top.appendChild(el("span", "count", votesLabel(n)));
       var btn = el("button", isOpen ? "danger small" : "primary small", isOpen ? "Cerrar votación" : "Abrir en los celulares");
       btn.onclick = function () { if (isOpen) autoSave(); setState(isOpen ? { phase: "wait" } : { phase: "exp", idx: i }); };
       top.appendChild(btn);
       card.appendChild(top);
-      if (local.showExp && ids.length) {
-        var sb = 0, sa = 0, nb = 0, na = 0;
-        ids.forEach(function (pid) { var x = v[pid]; if (x && x.b != null) { sb += x.b + 1; nb++; } if (x && x.a != null) { sa += x.a + 1; na++; } });
-        var ab = nb ? sb / nb : null, aa = na ? sa / na : null;
-        [["b", "Al empezar", ab], ["a", "Hoy", aa]].forEach(function (r) {
-          var br = el("div", "bar-row");
-          br.appendChild(el("span", "who-lbl " + r[0], r[1]));
-          var tr = el("div", "track"), f = el("div", "fill " + r[0]);
-          f.style.width = r[2] == null ? "0%" : ((r[2] - 1) / 4 * 100) + "%";
-          tr.appendChild(f); br.appendChild(tr);
-          br.appendChild(el("span", "v", r[2] == null ? "–" : r[2].toFixed(1)));
-          card.appendChild(br);
-        });
-        var d = el("div", "delta");
-        if (ab != null && aa != null) {
-          var diff = aa - ab;
-          if (Math.abs(diff) < 0.25) d.textContent = "Casi igual que al empezar.";
-          else d.append(document.createTextNode(diff > 0 ? "Subió " : "Bajó "), el("strong", null, Math.abs(diff).toFixed(1)), document.createTextNode(" puntos en la escala de 1 (nada) a 5 (mucho)."));
-        }
-        card.appendChild(d);
-      } else if (!local.showExp) {
-        card.appendChild(el("p", "hint", "Resultados ocultos."));
-      }
       grid.appendChild(card);
     });
   }
@@ -677,18 +641,14 @@
     box.className = "card pillar" + (isOpen ? " open" : "");
     var top = el("div"); top.appendChild(el("span", "pill", "Pilar " + (i + 1) + " de " + LD.PILLARS.length + " · " + p.tag));
     box.append(top, el("h3", "q", p.q));
-    var v = S.votes["pil-" + i] || {}, ids = Object.keys(v), counts = [0, 0, 0, 0];
-    ids.forEach(function (pid) { var o = v[pid] && v[pid].o; if (o >= 0 && o < 4) counts[o]++; });
     var list = el("div", "vote-list");
     p.opts.forEach(function (o, j) {
       var row = el("div", "vote");
-      var bg = el("span", "bg"); bg.style.width = local.showPil && ids.length ? (counts[j] / ids.length * 100) + "%" : "0%";
-      row.append(bg, el("span", "t", LETTERS[j] + " · " + o));
-      if (local.showPil) row.appendChild(el("span", "c num", String(counts[j])));
+      row.appendChild(el("span", "t", LETTERS[j] + " · " + o));
       list.appendChild(row);
     });
     box.appendChild(list);
-    box.appendChild(el("p", "hint", ids.length + (ids.length === 1 ? " voto" : " votos") + (local.showPil ? "" : " · resultados ocultos")));
+    box.appendChild(el("p", "hint", votesLabel(countOf("pil-" + i))));
     if (closing) {
       var c = el("blockquote", "closing", p.close);
       c.appendChild(el("span", "by", "La cátedra"));
@@ -730,24 +690,19 @@
           ok ? LD.score(info.q.pts, r.startedAt, r.dur, a.at) : 0, Math.round((a.at - r.startedAt) / 100) / 10]);
       });
     });
-    var exp = [["Pregunta", "Al empezar (1 a 5)", "Hoy (1 a 5)"]];
-    LD.EXPECT.forEach(function (e) {
-      var v = S.votes["exp-" + e.id] || {};
-      Object.keys(v).forEach(function (pid) { var x = v[pid]; exp.push([e.q, x.b != null ? x.b + 1 : "", x.a != null ? x.a + 1 : ""]); });
-    });
-    var pil = [["Pilar", "Pregunta", "Opción", "Votos"]];
-    LD.PILLARS.forEach(function (p, i) {
-      var v = S.votes["pil-" + i] || {}, c = [0, 0, 0, 0];
-      Object.keys(v).forEach(function (pid) { var o = v[pid] && v[pid].o; if (o >= 0 && o < 4) c[o]++; });
-      p.opts.forEach(function (o, j) { pil.push([p.tag, p.q, LETTERS[j] + " · " + o, c[j]]); });
-    });
-    return { Ranking: rank, Trivia: trivia, Expectativa: exp, Pilares: pil };
+    return { Ranking: rank, Trivia: trivia };
   }
   var saveBtn = $("btn-save"), saveTimer = null;
   function saveSheet() {
     if (!db) return;
     saveBtn.disabled = true; saveBtn.textContent = "Guardando…";
-    db.exportTables(buildTables()).then(function () {
+    // los votos de las encuestas no pasan por esta pantalla: el script los escribe directo en la planilla
+    var labels = {
+      expect: LD.EXPECT.map(function (e) { return { id: e.id, q: e.q }; }),
+      scale: LD.SCALE,
+      pillars: LD.PILLARS.map(function (p) { return { tag: p.tag, q: p.q, opts: p.opts }; })
+    };
+    db.exportTables(buildTables(), labels).then(function () {
       var d = new Date();
       saveBtn.textContent = "Guardado " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
     }, function () {
@@ -760,8 +715,6 @@
   function renderAll() { renderPlayers(); renderBoard(); renderRanking(); renderModal(); renderExp(); renderPillar(); }
 
   // ---------- arranque ----------
-  privButton("btn-priv-exp", "showExp", renderExp);
-  privButton("btn-priv-pil", "showPil", renderPillar);
   showTabLocal("entrar");
   function showTabLocal(t) {
     local.tab = t;

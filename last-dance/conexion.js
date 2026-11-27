@@ -125,7 +125,7 @@ window.LD = window.LD || {};
         fails = 0; conn.set(true);
         store.put(base + "/players", j.all.players || {});
         store.put(base + "/answers", j.all.answers || {});
-        store.put(base + "/votes", j.all.votes || {});
+        store.put(base + "/voteCounts", j.all.voteCounts || {});
         store.notify();
       }).catch(function () { if (++fails >= 3) conn.set(false); })
         .then(function () { setTimeout(poll, 1500); });
@@ -159,8 +159,8 @@ window.LD = window.LD || {};
         if (m) return call({ a: "clear", s: sala, k: secret, q: m[1] || "*" }).catch(function () {});
         after(path); return Promise.resolve();
       },
-      exportTables: function (tables) {
-        return call({ a: "export", s: sala, k: secret }, { tables: tables }).then(function (j) { if (!j.ok) throw new Error(j.error); });
+      exportTables: function (tables, labels) {
+        return call({ a: "export", s: sala, k: secret }, { tables: tables, labels: labels }).then(function (j) { if (!j.ok) throw new Error(j.error); });
       },
       TS: TS,
       now: now,

@@ -16,13 +16,16 @@
   .top h1 { font-size: 1.15rem; }
   .me { font-size: .82rem; color: var(--fg-dim); text-align: right; min-width: 0; }
   .me b { color: var(--fg); font-family: var(--font-mono); white-space: nowrap; }
-  .screen > .pill { align-self: flex-start; }
+  .nav { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg2); padding: 5px; border-radius: 12px; border: 1px solid var(--line); }
+  .nav button { border: none; background: transparent; color: var(--fg-dim); padding: .6rem .5rem; }
+  .nav button[aria-current="page"] { background: var(--accent); color: var(--accent-fg); }
   .screen { display: flex; flex-direction: column; gap: 16px; }
+  .screen > .pill { align-self: flex-start; }
   .big { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; line-height: 1.2; text-wrap: balance; margin: 0; }
-  .q { font-size: 1.25rem; font-weight: 600; line-height: 1.35; margin: 0; text-wrap: balance; }
+  .q { font-size: 1.2rem; font-weight: 600; line-height: 1.35; margin: 0; text-wrap: balance; }
   .answers { display: grid; gap: 10px; }
-  .ans { display: flex; gap: 12px; align-items: center; text-align: left; padding: 1rem; font-size: 1rem; font-weight: 500; line-height: 1.3; min-height: 64px; border-radius: 14px; }
-  .ans .l { font-family: var(--font-mono); font-weight: 700; font-size: 1.2rem; width: 1.6em; height: 1.6em; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: var(--bg2); color: var(--accent-soft); flex: none; }
+  .ans { display: flex; gap: 12px; align-items: center; text-align: left; padding: 1rem; font-size: 1rem; font-weight: 500; line-height: 1.3; min-height: 60px; border-radius: 14px; }
+  .ans .l { font-family: var(--font-mono); font-weight: 700; font-size: 1.15rem; width: 1.6em; height: 1.6em; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: var(--bg2); color: var(--accent-soft); flex: none; }
   .ans[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
   .ans[aria-pressed="true"] .l { background: rgba(0, 0, 0, .2); color: var(--accent-fg); }
   .timerbar { height: 6px; background: var(--bg2); border-radius: 3px; overflow: hidden; }
@@ -33,11 +36,17 @@
   .result p { margin: .5rem 0 0; }
   .score-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
   .score-line .num { font-size: 1.6rem; font-weight: 700; }
+  .survey-block { display: flex; flex-direction: column; gap: 12px; }
+  .survey-block h2 { font-size: 1.15rem; }
+  .sq { display: flex; flex-direction: column; gap: 12px; }
+  .sq .q { font-size: 1.05rem; }
   .scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-  .scale button { padding: .7rem 0; font-size: .78rem; border-radius: 10px; }
+  .scale button { padding: .7rem 0; font-size: .74rem; border-radius: 10px; }
   .scale button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
-  .scale-block { display: flex; flex-direction: column; gap: 8px; }
-  .closing { margin: 0; border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; font-size: 1.05rem; line-height: 1.5; }
+  .saved { font-size: .8rem; color: var(--fg-dim); margin: 0; min-height: 1.2em; }
+  .saved.ok { color: var(--accent-soft); }
+  .progress { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: .6rem .9rem; font-size: .88rem; text-align: center; }
+  .closing { margin: 0; border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; font-size: 1.15rem; line-height: 1.5; }
   .closing .by { display: block; margin-top: 6px; font-size: .8rem; color: var(--fg-dim); }
   form { display: flex; flex-direction: column; gap: 12px; }
 </style>
@@ -48,6 +57,10 @@
     <h1 class="title-mark">The Last Dance <span class="yr">Gen IA 2026</span></h1>
     <div class="me" id="me"></div>
   </div>
+  <nav class="nav" id="nav" hidden aria-label="Secciones">
+    <button data-tab="trivia">Trivia</button>
+    <button data-tab="encuesta">Encuesta privada</button>
+  </nav>
   <div id="status" hidden></div>
   <div class="screen" id="screen"></div>
 </div>
@@ -73,9 +86,10 @@
   var sala = m[1].toUpperCase(), base = "rooms/" + sala;
   var db = LD.playerApi(sala);
   var uid = null;
-  var S = { state: null, me: null, rounds: {}, scores: {}, players: {}, myAnswers: {}, myVotes: {} };
-  var draft = {};
+  var S = { state: null, me: null, rounds: {}, scores: {}, myAnswers: {}, mine: {} };
+  var tab = "trivia";
   var lastView = "";
+  var seenQuestion = null;
 
   db.ready.then(function (id) {
     uid = id;
@@ -83,24 +97,17 @@
     db.on(base + "/players/" + uid, function (v) { S.me = v; render(); });
     db.on(base + "/rounds", function (v) { S.rounds = v || {}; render(); });
     db.on(base + "/scores", function (v) { S.scores = v || {}; render(); });
+    db.on(base + "/votes", function (v) { S.mine = v || {}; render(); });
   }).catch(function () {
     status("No se pudo conectar. Avisale al docente.");
   });
 
-  // mis respuestas, por pregunta: me suscribo solo a la que está en juego
   var ansSub = null, ansKey = null;
   function watchAnswer(k) {
     if (k === ansKey) return;
     if (ansSub) ansSub();
     ansKey = k;
     ansSub = k ? db.on(base + "/answers/" + k + "/" + uid, function (v) { S.myAnswers[k] = v; render(); }) : null;
-  }
-  var voteSub = null, voteKey = null;
-  function watchVote(k) {
-    if (k === voteKey) return;
-    if (voteSub) voteSub();
-    voteKey = k;
-    voteSub = k ? db.on(base + "/votes/" + k + "/" + uid, function (v) { S.myVotes[k] = v; render(); }) : null;
   }
 
   function myRank() {
@@ -113,28 +120,46 @@
   function renderMe() {
     var box = $("me"); box.innerHTML = "";
     if (!S.me) return;
-    var r = myRank();
-    box.append(document.createTextNode(S.me.name + " · "), el("b", null, r.score + " pts"));
+    box.append(document.createTextNode(S.me.name + " · "), el("b", null, myRank().score + " pts"));
   }
+
+  function setTab(t) {
+    tab = t;
+    document.querySelectorAll("#nav button").forEach(function (b) {
+      if (b.dataset.tab === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    lastView = "";
+    render();
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll("#nav button").forEach(function (b) { b.onclick = function () { setTab(b.dataset.tab); }; });
+  setTab("trivia");
 
   function view(key, build) {
     // reconstruye la pantalla solo cuando cambia lo que hay que mostrar
     if (key === lastView) return;
     lastView = key;
+    clearInterval(tickId);
     screen.innerHTML = "";
     build();
   }
 
   function render() {
-    if (!S.state) return;
+    if (!S.state || !uid) return;
     renderMe();
+    $("nav").hidden = !S.me;
     if (!S.me) return renderJoin();
     var st = S.state;
-    if (st.phase === "question" || st.phase === "reveal") { watchAnswer(st.key); return renderQuestion(st); }
-    watchAnswer(null);
-    if (st.phase === "exp") { var e = LD.EXPECT[st.idx]; watchVote("exp-" + e.id); return renderExp(st.idx); }
-    if (st.phase === "pil") { watchVote("pil-" + st.idx); return renderPil(st); }
-    watchVote(null);
+    var live = st.phase === "question" || st.phase === "reveal";
+    watchAnswer(live ? st.key : null);
+    // cuando arranca una pregunta nueva, se va a la trivia aunque estén en la encuesta
+    if (st.phase === "question" && st.key !== seenQuestion) {
+      seenQuestion = st.key;
+      if (tab !== "trivia") { setTab("trivia"); return; }
+    }
+    if (tab === "encuesta") return renderSurvey();
+    if (live) return renderQuestion(st);
+    if (st.phase === "cierre") return renderClosing(st);
     renderWait(st);
   }
 
@@ -152,19 +177,23 @@
         ev.preventDefault();
         var n = LD.sanitizeName(inp.value);
         if (!n) { inp.focus(); return; }
-        b.disabled = true;
+        b.disabled = true; b.textContent = "Entrando…";
         try { localStorage.setItem("ld-name", n); } catch (e) {}
-        db.set(base + "/players/" + uid, { name: n, at: db.TS }).catch(function () { b.disabled = false; status("No se pudo entrar. Probá de nuevo."); });
+        db.set(base + "/players/" + uid, { name: n }).catch(function () {
+          b.disabled = false; b.textContent = "Entrar";
+          status("No se pudo entrar. Probá de nuevo.");
+        });
       });
       screen.appendChild(f);
-      screen.appendChild(el("p", "hint", "Tu nombre aparece en el ranking de la trivia. Las encuestas son anónimas: nadie ve qué votaste."));
+      screen.appendChild(el("p", "hint", "Tu nombre aparece en el ranking de la trivia. La encuesta es privada: nadie ve lo que respondés."));
       setTimeout(function () { inp.focus(); }, 50);
     });
   }
 
   function renderWait(st) {
     var r = myRank();
-    var key = "wait|" + st.phase + "|" + r.score + "|" + r.pos + "|" + r.total;
+    var done = surveyDone();
+    var key = "wait|" + st.phase + "|" + r.score + "|" + r.pos + "|" + r.total + "|" + done;
     view(key, function () {
       var msg = st.phase === "lobby" ? "Ya estás adentro. En un ratito arrancamos." : "Mirá la pantalla.";
       screen.appendChild(el("p", "big", msg));
@@ -174,6 +203,14 @@
       c.appendChild(line);
       if (r.score > 0) c.appendChild(el("p", "hint", "Vas en el puesto " + r.pos + " de " + r.total + "."));
       screen.appendChild(c);
+      if (done < surveyTotal()) {
+        var invite = el("div", "card");
+        invite.append(el("p", "label", "Encuesta privada"), el("p", null, "Mientras tanto, completá la encuesta cuando quieras. Llevás " + done + " de " + surveyTotal() + "."));
+        var go = el("button", "primary", "Ir a la encuesta");
+        go.onclick = function () { setTab("encuesta"); };
+        invite.appendChild(go);
+        screen.appendChild(invite);
+      }
     });
   }
 
@@ -185,7 +222,6 @@
     var revealed = st.phase === "reveal";
     var key = "q|" + st.key + "|" + st.phase + "|" + (mine ? mine.o : "-") + "|" + (r.startedAt || 0) + "|" + (S.scores[uid] || 0);
     view(key, function () {
-      clearInterval(tickId);
       var head = el("div", "score-line");
       head.append(el("span", "pill", cat.name), el("span", "label", q.pts + " pts"));
       screen.append(head, el("p", "q", q.q));
@@ -211,6 +247,7 @@
       bar.appendChild(fill); screen.appendChild(bar);
       var list = el("div", "answers");
       var buttons = [];
+      var note = el("p", "hint", mine ? "Respuesta enviada. Esperá a que se revele." : "Tocá una opción. Cuanto más rápido, más puntos.");
       q.opts.forEach(function (o, i) {
         var b = el("button", "ans");
         b.append(el("span", "l", LETTERS[i]), el("span", null, o));
@@ -221,16 +258,18 @@
           if (r.startedAt && db.now() > r.startedAt + r.dur) return;
           buttons.forEach(function (x) { x.disabled = true; });
           b.setAttribute("aria-pressed", "true");
-          db.set(base + "/answers/" + st.key + "/" + uid, { o: i, at: db.TS }).catch(function () {
+          note.textContent = "Enviando…";
+          db.set(base + "/answers/" + st.key + "/" + uid, { o: i }).catch(function (e) {
+            if (e && (e.message === "tiempo" || e.message === "cerrada")) { note.textContent = "Llegó tarde: ya se había cerrado."; return; }
             buttons.forEach(function (x) { x.disabled = false; });
             b.setAttribute("aria-pressed", "false");
+            note.textContent = "No se pudo enviar. Tocá de nuevo.";
           });
         };
         buttons.push(b);
         list.appendChild(b);
       });
       screen.appendChild(list);
-      var note = el("p", "hint", mine ? "Respuesta enviada. Esperá a que se revele." : "Tocá una opción. Cuanto más rápido, más puntos.");
       screen.appendChild(note);
 
       function tick() {
@@ -248,91 +287,118 @@
     });
   }
 
-  function renderExp(idx) {
-    var e = LD.EXPECT[idx], k = "exp-" + e.id, mine = S.myVotes[k];
-    var key = "exp|" + idx + "|" + (mine ? "sent" : "open");
-    view(key, function () {
-      screen.appendChild(el("span", "pill", "Expectativa vs. realidad"));
-      screen.appendChild(el("p", "q", e.q));
-      if (mine) {
-        var c = el("div", "card result ok");
-        c.append(el("p", "big", "¡Listo!"), el("p", null, "Tu respuesta quedó guardada. Nadie ve qué votaste."));
-        screen.appendChild(c);
-        var again = el("button", "ghost small", "Cambiar mi respuesta");
-        again.onclick = function () { draft[k] = { b: mine.b, a: mine.a }; db.remove(base + "/votes/" + k + "/" + uid); };
-        screen.appendChild(again);
-        return;
-      }
-      var d = draft[k] = draft[k] || { b: null, a: null };
-      var send = el("button", "primary", "Enviar");
-      function check() { send.disabled = d.b == null || d.a == null; }
-      [["b", "Cuando empezó la materia"], ["a", "Hoy"]].forEach(function (pair) {
-        var blk = el("div", "card scale-block");
-        blk.appendChild(el("p", "label", pair[1]));
-        var sc = el("div", "scale");
-        var btns = [];
-        LD.SCALE.forEach(function (s, i) {
-          var b = el("button", null, s);
-          b.setAttribute("aria-pressed", d[pair[0]] === i ? "true" : "false");
-          b.onclick = function () {
-            d[pair[0]] = i;
-            btns.forEach(function (x, j) { x.setAttribute("aria-pressed", j === i ? "true" : "false"); });
-            check();
-          };
-          btns.push(b); sc.appendChild(b);
-        });
-        blk.appendChild(sc);
-        screen.appendChild(blk);
-      });
-      check();
-      send.onclick = function () {
-        send.disabled = true;
-        db.set(base + "/votes/" + k + "/" + uid, { b: d.b, a: d.a }).catch(function () { send.disabled = false; });
-      };
-      screen.appendChild(send);
-    });
-  }
-
-  function renderPil(st) {
-    var p = LD.PILLARS[st.idx], k = "pil-" + st.idx, mine = S.myVotes[k];
-    var key = "pil|" + st.idx + "|" + (st.open ? 1 : 0) + "|" + (st.closing ? 1 : 0) + "|" + (mine ? mine.o : "-");
-    view(key, function () {
+  function renderClosing(st) {
+    var p = LD.PILLARS[st.idx];
+    if (!p) return renderWait(st);
+    view("cierre|" + st.idx, function () {
       screen.appendChild(el("span", "pill", "Pilar " + (st.idx + 1) + " · " + p.tag));
-      screen.appendChild(el("p", "q", p.q));
-      if (st.open && !mine) {
-        var list = el("div", "answers");
-        p.opts.forEach(function (o, i) {
-          var b = el("button", "ans");
-          b.append(el("span", "l", LETTERS[i]), el("span", null, o));
-          b.onclick = function () {
-            list.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
-            db.set(base + "/votes/" + k + "/" + uid, { o: i }).catch(function () {
-              list.querySelectorAll("button").forEach(function (x) { x.disabled = false; });
-            });
-          };
-          list.appendChild(b);
-        });
-        screen.appendChild(list);
-        screen.appendChild(el("p", "hint", "Tu voto es anónimo."));
-      } else if (mine) {
-        var c = el("div", "card");
-        c.append(el("p", "label", "Tu voto"), el("p", null, LETTERS[mine.o] + " · " + p.opts[mine.o]));
-        screen.appendChild(c);
-      } else if (!st.closing) {
-        screen.appendChild(el("p", "hint", "La votación se abre desde la pantalla."));
-      }
-      if (st.closing) {
-        var q = el("blockquote", "closing", p.close);
-        q.appendChild(el("span", "by", "La cátedra"));
-        screen.appendChild(q);
-      }
+      var q = el("blockquote", "closing", p.close);
+      q.appendChild(el("span", "by", "La cátedra"));
+      screen.appendChild(q);
     });
   }
 
+  // ---------- encuesta privada ----------
+  function surveyTotal() { return LD.EXPECT.length + LD.PILLARS.length; }
+  function myVote(k) { var v = S.mine[k]; return v && v[uid] ? v[uid] : null; }
+  function surveyDone() {
+    var n = 0;
+    LD.EXPECT.forEach(function (e) { var v = myVote("exp-" + e.id); if (v && v.b != null && v.a != null) n++; });
+    LD.PILLARS.forEach(function (p, i) { var v = myVote("pil-" + i); if (v && v.o != null) n++; });
+    return n;
+  }
+
+  function renderSurvey() {
+    view("encuesta", function () {
+      screen.appendChild(el("p", "big", "Encuesta privada"));
+      screen.appendChild(el("p", "hint", "Nadie ve lo que respondés: ni tus compañeros ni la pantalla del aula. Se guarda sola en cada respuesta y la podés cambiar cuando quieras."));
+      var progress = el("div", "progress");
+      function paintProgress() {
+        var d = surveyDone(), t = surveyTotal();
+        progress.textContent = d >= t ? "¡Listo! Respondiste todo. Gracias." : "Respondiste " + d + " de " + t;
+      }
+
+      function saver(k, label) {
+        var last = null;
+        return function (value) {
+          label.className = "saved"; label.textContent = "Guardando…";
+          last = value;
+          db.set(base + "/votes/" + k + "/" + uid, value).then(function () {
+            if (last !== value) return;
+            label.className = "saved ok"; label.textContent = "Guardado";
+            paintProgress();
+          }, function () {
+            label.className = "saved"; label.textContent = "No se pudo guardar. Tocá de nuevo.";
+          });
+        };
+      }
+
+      // expectativa vs realidad
+      var b1 = el("section", "survey-block");
+      b1.appendChild(el("h2", null, "Expectativa vs. realidad"));
+      b1.appendChild(el("p", "hint", "Para cada pregunta, cómo lo veías cuando empezó la materia y cómo lo ves hoy."));
+      LD.EXPECT.forEach(function (e) {
+        var k = "exp-" + e.id, prev = myVote(k) || {};
+        var d = { b: prev.b != null ? prev.b : null, a: prev.a != null ? prev.a : null };
+        var card = el("div", "card sq");
+        card.appendChild(el("p", "q", e.q));
+        var label = el("p", "saved" + (prev.b != null && prev.a != null ? " ok" : ""), prev.b != null && prev.a != null ? "Guardado" : "");
+        var save = saver(k, label);
+        [["b", "Cuando empezó la materia"], ["a", "Hoy"]].forEach(function (pair) {
+          card.appendChild(el("p", "label", pair[1]));
+          var sc = el("div", "scale"), btns = [];
+          LD.SCALE.forEach(function (s, i) {
+            var b = el("button", null, s);
+            b.setAttribute("aria-pressed", d[pair[0]] === i ? "true" : "false");
+            b.onclick = function () {
+              d[pair[0]] = i;
+              btns.forEach(function (x, j) { x.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+              if (d.b != null && d.a != null) save({ b: d.b, a: d.a });
+              else { label.className = "saved"; label.textContent = "Falta la otra escala."; }
+            };
+            btns.push(b); sc.appendChild(b);
+          });
+          card.appendChild(sc);
+        });
+        card.appendChild(label);
+        b1.appendChild(card);
+      });
+      screen.appendChild(b1);
+
+      // pilares
+      var b2 = el("section", "survey-block");
+      b2.appendChild(el("h2", null, "Lo que te llevás"));
+      LD.PILLARS.forEach(function (p, i) {
+        var k = "pil-" + i, prev = myVote(k);
+        var card = el("div", "card sq");
+        var tag = el("span", "pill", p.tag); tag.style.alignSelf = "flex-start";
+        card.append(tag, el("p", "q", p.q));
+        var list = el("div", "answers"), btns = [];
+        var label = el("p", "saved" + (prev ? " ok" : ""), prev ? "Guardado" : "");
+        var save = saver(k, label);
+        p.opts.forEach(function (o, j) {
+          var b = el("button", "ans");
+          b.append(el("span", "l", LETTERS[j]), el("span", null, o));
+          b.setAttribute("aria-pressed", prev && prev.o === j ? "true" : "false");
+          b.onclick = function () {
+            btns.forEach(function (x, n) { x.setAttribute("aria-pressed", n === j ? "true" : "false"); });
+            save({ o: j });
+          };
+          btns.push(b); list.appendChild(b);
+        });
+        card.append(list, label);
+        b2.appendChild(card);
+      });
+      screen.appendChild(b2);
+      paintProgress();
+      screen.appendChild(progress);
+    });
+  }
+
+  var offTimer = null;
   db.onConnected(function (ok) {
-    if (db.local) return;
-    clearTimeout(window.__off);
-    if (ok) status(null); else window.__off = setTimeout(function () { status("Se cortó la conexión. Esperá un momento o revisá el wifi."); }, 4000);
+    clearTimeout(offTimer);
+    if (ok) status(null); else offTimer = setTimeout(function () { status("Se cortó la conexión. Esperá un momento o revisá el wifi."); }, 4000);
   });
 })();
 </script>

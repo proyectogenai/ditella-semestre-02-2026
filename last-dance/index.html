@@ -144,8 +144,8 @@
   .vote .bg { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--accent) 32%, transparent); transition: width .35s ease; }
   .vote .t, .vote .c { position: relative; }
   .vote .c { font-family: var(--font-mono); font-weight: 700; color: var(--accent-soft); }
-  .closing { margin: 0; border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; font-size: 1.2rem; line-height: 1.5; max-width: 62ch; }
-  .closing .by { display: block; margin-top: 6px; font-size: .82rem; color: var(--fg-dim); }
+  .closing { margin: 0; border-left: 4px solid var(--accent); padding: 6px 0 6px 22px; font-family: var(--font-display); font-size: clamp(1.5rem, 3.2vw, 2.4rem); line-height: 1.3; max-width: 34ch; text-wrap: balance; }
+  .closing .by { display: block; margin-top: 14px; font-family: var(--font-body); font-size: .9rem; color: var(--fg-dim); }
   .pillar-nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 </style>
 </head>
@@ -160,8 +160,8 @@
       <nav class="tabs" aria-label="Secciones">
         <button data-tab="entrar">0 · Entrar</button>
         <button data-tab="trivia">1 · Trivia</button>
-        <button data-tab="expectativa">2 · Expectativa vs. realidad</button>
-        <button data-tab="pilares">3 · Pilares</button>
+        <button data-tab="encuesta">2 · Encuesta</button>
+        <button data-tab="cierre">3 · Cierre</button>
       </nav>
       <div class="sala-chip" title="Para entrar tarde">
         <div class="mini-qr" id="mini-qr"></div>
@@ -219,25 +219,23 @@
     </div>
   </section>
 
-  <!-- EXPECTATIVA -->
-  <section id="view-expectativa" hidden>
+  <!-- ENCUESTA -->
+  <section id="view-encuesta" hidden>
     <div class="section-head">
       <div>
-        <h2>Expectativa vs. realidad</h2>
-        <p>Abrí una pregunta y en los celulares aparece con dos escalas: cómo lo veían al empezar la materia y cómo lo ven hoy. Los votos son privados: acá solo se ve cuántos votaron, y los resultados quedan únicamente en la planilla.</p>
-      </div>
-      <div class="head-actions">
+        <h2>Encuesta privada</h2>
+        <p>Cada uno la completa desde su celular cuando quiere, en la pestaña "Encuesta privada". Nadie ve las respuestas: acá solo aparece cuántos respondieron cada pregunta, y los resultados quedan únicamente en la planilla.</p>
       </div>
     </div>
-    <div class="exp-grid" id="exp-grid"></div>
+    <div class="exp-grid" id="survey-grid"></div>
   </section>
 
-  <!-- PILARES -->
-  <section id="view-pilares" hidden>
+  <!-- CIERRE -->
+  <section id="view-cierre" hidden>
     <div class="section-head">
       <div>
         <h2>Lo que se llevan</h2>
-        <p>Cinco pilares de la materia. Abrí la votación, charlen las opciones y después mostrá el cierre, que también aparece en los celulares. Los votos son privados y quedan únicamente en la planilla.</p>
+        <p>Los cinco pilares de la materia. Cada uno aparece en la pantalla y también en los celulares.</p>
       </div>
     </div>
     <div class="pillar-steps" id="pillar-steps"></div>
@@ -327,11 +325,16 @@
     drawQR($("big-qr"), url);
     drawQR($("mini-qr"), url);
     db.onConnected(onConn);
-    unsubs.push(db.on(base + "/state", function (v) { S.state = v || { phase: "lobby" }; renderModal(); renderExp(); renderPillar(); }));
+    unsubs.push(db.on(base + "/state", function (v) { S.state = v || { phase: "lobby" }; renderModal(); renderClosing(); }));
     unsubs.push(db.on(base + "/players", function (v) { S.players = v || {}; renderPlayers(); renderRanking(); }));
     unsubs.push(db.on(base + "/rounds", function (v) { S.rounds = v || {}; renderBoard(); renderRanking(); renderModal(); }));
     unsubs.push(db.on(base + "/answers", function (v) { S.answers = v || {}; renderModal(); renderRanking(); }));
-    unsubs.push(db.on(base + "/voteCounts", function (v) { S.voteCounts = v || {}; renderExp(); renderPillar(); }));
+    unsubs.push(db.on(base + "/voteCounts", function (v) {
+      var changed = JSON.stringify(v || {}) !== JSON.stringify(S.voteCounts);
+      S.voteCounts = v || {};
+      renderSurvey();
+      if (changed) autoSave(8000);
+    }));
     renderAll();
   }
 
@@ -348,7 +351,7 @@
   // ---------- tabs ----------
   function showTab(t) {
     local.tab = t;
-    ["entrar", "trivia", "expectativa", "pilares"].forEach(function (v) { $("view-" + v).hidden = v !== t; });
+    ["entrar", "trivia", "encuesta", "cierre"].forEach(function (v) { $("view-" + v).hidden = v !== t; });
     document.querySelectorAll(".tabs button").forEach(function (b) {
       if (b.dataset.tab === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
@@ -356,7 +359,7 @@
     if (ph === "question" || ph === "reveal") return;
     if (t === "entrar") setState({ phase: "lobby" });
     else if (t === "trivia") setState({ phase: "board" });
-    else if (t === "pilares") setState({ phase: "pil", idx: local.pilIndex, open: false, closing: false });
+    else if (t === "cierre") setState({ phase: "cierre", idx: local.pilIndex });
     else setState({ phase: "wait" });
   }
   document.querySelectorAll(".tabs button").forEach(function (b) { b.onclick = function () { showTab(b.dataset.tab); }; });
@@ -606,27 +609,20 @@
   function countOf(key) { var n = S.voteCounts[key]; return typeof n === "number" ? n : 0; }
   function votesLabel(n) { return n + (n === 1 ? " voto" : " votos"); }
 
-  // ---------- expectativa ----------
-  function renderExp() {
-    var grid = $("exp-grid"); grid.innerHTML = "";
-    var st = S.state;
-    LD.EXPECT.forEach(function (e, i) {
-      var isOpen = st.phase === "exp" && st.idx === i;
-      var n = countOf("exp-" + e.id);
-      var card = el("div", "card exp-card" + (isOpen ? " open" : ""));
-      card.appendChild(el("h3", null, e.q));
-      var top = el("div", "exp-top");
-      top.appendChild(el("span", "count", votesLabel(n)));
-      var btn = el("button", isOpen ? "danger small" : "primary small", isOpen ? "Cerrar votación" : "Abrir en los celulares");
-      btn.onclick = function () { if (isOpen) autoSave(); setState(isOpen ? { phase: "wait" } : { phase: "exp", idx: i }); };
-      top.appendChild(btn);
-      card.appendChild(top);
+  // ---------- encuesta ----------
+  function renderSurvey() {
+    var grid = $("survey-grid"); grid.innerHTML = "";
+    var items = LD.EXPECT.map(function (e) { return { key: "exp-" + e.id, tag: "Expectativa vs. realidad", q: e.q }; })
+      .concat(LD.PILLARS.map(function (p, i) { return { key: "pil-" + i, tag: "Pilar · " + p.tag, q: p.q }; }));
+    items.forEach(function (it) {
+      var card = el("div", "card exp-card");
+      card.append(el("p", "label", it.tag), el("h3", null, it.q), el("span", "count", votesLabel(countOf(it.key))));
       grid.appendChild(card);
     });
   }
 
-  // ---------- pilares ----------
-  function renderPillar() {
+  // ---------- cierre ----------
+  function renderClosing() {
     var steps = $("pillar-steps"); steps.innerHTML = "";
     LD.PILLARS.forEach(function (p, i) {
       var b = el("button", null, (i + 1) + " · " + p.tag);
@@ -634,44 +630,24 @@
       b.onclick = function () { goPillar(i); };
       steps.appendChild(b);
     });
-    var i = local.pilIndex, p = LD.PILLARS[i], st = S.state;
-    var onThis = st.phase === "pil" && st.idx === i;
-    var isOpen = onThis && st.open, closing = onThis && st.closing;
+    var i = local.pilIndex, p = LD.PILLARS[i];
     var box = $("pillar"); box.innerHTML = "";
-    box.className = "card pillar" + (isOpen ? " open" : "");
     var top = el("div"); top.appendChild(el("span", "pill", "Pilar " + (i + 1) + " de " + LD.PILLARS.length + " · " + p.tag));
-    box.append(top, el("h3", "q", p.q));
-    var list = el("div", "vote-list");
-    p.opts.forEach(function (o, j) {
-      var row = el("div", "vote");
-      row.appendChild(el("span", "t", LETTERS[j] + " · " + o));
-      list.appendChild(row);
-    });
-    box.appendChild(list);
-    box.appendChild(el("p", "hint", votesLabel(countOf("pil-" + i))));
-    if (closing) {
-      var c = el("blockquote", "closing", p.close);
-      c.appendChild(el("span", "by", "La cátedra"));
-      box.appendChild(c);
-    }
+    var c = el("blockquote", "closing", p.close);
+    c.appendChild(el("span", "by", "La cátedra"));
+    box.append(top, c);
     var nav = el("div", "pillar-nav");
     var prev = el("button", "ghost", "← Anterior"); prev.disabled = i === 0;
     prev.onclick = function () { goPillar(i - 1); };
-    var mid = el("div", "head-actions");
-    var vb = el("button", isOpen ? "danger" : "primary", isOpen ? "Cerrar votación" : "Abrir votación");
-    vb.onclick = function () { if (isOpen) autoSave(); setState({ phase: "pil", idx: i, open: !isOpen, closing: closing }); };
-    var cb = el("button", closing ? "ghost" : "primary", closing ? "Ocultar cierre" : "Mostrar cierre");
-    cb.onclick = function () { setState({ phase: "pil", idx: i, open: false, closing: !closing }); };
-    mid.append(vb, cb);
-    var next = el("button", "ghost", "Siguiente →"); next.disabled = i === LD.PILLARS.length - 1;
+    var next = el("button", "primary", "Siguiente →"); next.disabled = i === LD.PILLARS.length - 1;
     next.onclick = function () { goPillar(i + 1); };
-    nav.append(prev, mid, next);
+    nav.append(prev, next);
     box.appendChild(nav);
   }
   function goPillar(i) {
     local.pilIndex = i; saveLocal();
-    setState({ phase: "pil", idx: i, open: false, closing: false });
-    renderPillar();
+    setState({ phase: "cierre", idx: i });
+    renderClosing();
   }
 
   // ---------- planilla ----------
@@ -709,16 +685,16 @@
       saveBtn.textContent = "No se pudo guardar · reintentar";
     }).then(function () { saveBtn.disabled = false; });
   }
-  function autoSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveSheet, 2500); }
+  function autoSave(ms) { clearTimeout(saveTimer); saveTimer = setTimeout(saveSheet, ms || 2500); }
   saveBtn.onclick = saveSheet;
 
-  function renderAll() { renderPlayers(); renderBoard(); renderRanking(); renderModal(); renderExp(); renderPillar(); }
+  function renderAll() { renderPlayers(); renderBoard(); renderRanking(); renderModal(); renderSurvey(); renderClosing(); }
 
   // ---------- arranque ----------
   showTabLocal("entrar");
   function showTabLocal(t) {
     local.tab = t;
-    ["entrar", "trivia", "expectativa", "pilares"].forEach(function (v) { $("view-" + v).hidden = v !== t; });
+    ["entrar", "trivia", "encuesta", "cierre"].forEach(function (v) { $("view-" + v).hidden = v !== t; });
     document.querySelectorAll(".tabs button").forEach(function (b) {
       if (b.dataset.tab === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });

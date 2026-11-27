@@ -1,0 +1,50 @@
+/* The Last Dance · Gen IA 2026 — tokens y piezas compartidas entre pantalla y celular */
+:root {
+  --bg: #131212;
+  --bg2: #1b1a1a;
+  --panel: #232121;
+  --line: #3a3636;
+  --fg: #f4f2f2;
+  --fg-dim: #aea7a7;
+  --accent: #e23b3e;
+  --accent-soft: #ff6b6e;
+  --accent-fg: #ffffff;
+  --grey: #8b8585;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; -webkit-text-size-adjust: 100%; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+p { line-height: 1.5; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+
+button {
+  font-family: var(--font-body); font-weight: 600; font-size: .9rem;
+  border-radius: 10px; border: 1px solid var(--line); cursor: pointer;
+  padding: .6rem 1rem; background: var(--panel); color: var(--fg);
+  transition: transform .08s ease, border-color .15s ease, background .15s ease;
+}
+button:hover { border-color: var(--accent); }
+button:active { transform: scale(.97); }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button.ghost { background: transparent; }
+button.danger { border-color: var(--accent); color: var(--accent-soft); background: transparent; }
+button.small { padding: .3rem .6rem; font-size: .78rem; }
+input[type="text"] {
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 10px;
+  padding: .75rem .9rem; color: var(--fg); font-family: var(--font-body); font-size: 1rem; width: 100%;
+}
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+.pill { font-weight: 700; font-size: .8rem; color: #fff; padding: .3rem .75rem; border-radius: 999px; display: inline-block; background: var(--accent); }
+.label { font-size: .76rem; color: var(--fg-dim); margin: 0 0 8px; text-transform: uppercase; letter-spacing: .07em; font-weight: 600; }
+.hint { font-size: .85rem; color: var(--fg-dim); margin: 0; }
+.title-mark .yr { color: var(--accent); }
+.banner { background: var(--accent); color: var(--accent-fg); padding: .6rem 1rem; border-radius: 12px; font-weight: 600; font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

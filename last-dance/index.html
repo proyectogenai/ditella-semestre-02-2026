@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Last Dance Gen IA 2026</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="estilos.css">
+<style>
+  /* pantalla del docente: pensada para proyector. Columnas de la trivia de rojo pleno a gris, en el orden de la materia. */
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); }
+  header.top { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
+  .title-block h1 { font-size: clamp(1.7rem, 3.8vw, 2.6rem); letter-spacing: -0.015em; line-height: 1.05; }
+  .title-block p { margin: .35rem 0 0; color: var(--fg-dim); font-size: .95rem; }
+  .header-right { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; background: var(--bg2); padding: 5px; border-radius: 12px; border: 1px solid var(--line); }
+  .tabs button { border: none; background: transparent; color: var(--fg-dim); padding: .5rem .85rem; font-size: .88rem; border-radius: 8px; }
+  .tabs button[aria-current="page"] { background: var(--accent); color: var(--accent-fg); }
+  .sala-chip { display: flex; align-items: center; gap: 10px; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px 6px 6px; }
+  .sala-chip .mini-qr { width: 46px; height: 46px; background: #fff; border-radius: 6px; padding: 3px; }
+  .sala-chip .mini-qr svg, .big-qr svg { width: 100%; height: 100%; display: block; }
+  .sala-chip b { font-family: var(--font-mono); font-size: 1rem; letter-spacing: .08em; }
+  .sala-chip span { font-size: .8rem; color: var(--fg-dim); display: block; }
+  .status { margin-bottom: 14px; }
+
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 16px; }
+  .section-head h2 { font-size: 1.35rem; }
+  .section-head p { margin: .25rem 0 0; color: var(--fg-dim); font-size: .9rem; max-width: 66ch; }
+  .head-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .confirm-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .confirm-inline span { font-size: .85rem; color: var(--fg-dim); }
+
+  /* lobby */
+  .lobby { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: start; }
+  @media (max-width: 820px) { .lobby { grid-template-columns: 1fr; } }
+  .big-qr { background: #fff; border-radius: 18px; padding: 16px; width: min(340px, 80vw); aspect-ratio: 1; max-width: 100%; }
+  .join-info h2 { font-size: clamp(1.6rem, 3.4vw, 2.4rem); margin-bottom: 10px; }
+  .join-url { font-family: var(--font-mono); font-size: .95rem; word-break: break-all; color: var(--fg-dim); margin: 0 0 16px; }
+  .sala-big { font-family: var(--font-mono); font-size: clamp(2.6rem, 6vw, 4rem); font-weight: 700; letter-spacing: .12em; color: var(--accent); line-height: 1; margin: 6px 0 18px; }
+  .joined { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .joined span { background: var(--bg2); border: 1px solid var(--line); border-radius: 999px; padding: .3rem .75rem; font-size: .88rem; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .joined-count { font-family: var(--font-mono); font-weight: 700; font-size: 1.4rem; }
+
+  /* trivia */
+  .trivia-grid { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; align-items: start; }
+  @media (max-width: 980px) { .trivia-grid { grid-template-columns: 1fr; } }
+  .board { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 9px; }
+  .cat-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .cat-head { font-family: var(--font-display); font-weight: 700; font-size: .78rem; line-height: 1.25; text-align: center; padding: .6rem .4rem; border-radius: 10px; color: #fff; min-height: 3.7em; display: flex; align-items: center; justify-content: center; }
+  .tiles-row { display: flex; flex-direction: column; gap: 8px; }
+  .tile { border: none; border-radius: 10px; min-height: 64px; font-family: var(--font-mono); font-weight: 700; font-size: 1.2rem; color: #fff; width: 100%; }
+  .tile:hover { filter: brightness(1.15); }
+  .tile.spin { outline: 3px solid var(--fg); outline-offset: 2px; filter: brightness(1.4); }
+  .tile.used { background: var(--bg2); color: var(--fg-dim); font-size: .74rem; font-family: var(--font-body); font-weight: 600; padding: .3rem; border: 1px dashed var(--line); }
+  .tile.used .mark { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .tile.used .mark .p { font-family: var(--font-mono); opacity: .6; font-size: .7rem; }
+  @media (max-width: 820px) {
+    .board { grid-template-columns: 1fr; }
+    .cat-head { text-align: left; justify-content: flex-start; min-height: 0; padding: .55rem .75rem; }
+    .tiles-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tile { min-height: 54px; }
+  }
+  .ranking { position: sticky; top: 12px; padding: 18px; }
+  .ranking h3 { font-size: 1.05rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .ranking h3 small { font-family: var(--font-body); font-weight: 500; font-size: .78rem; color: var(--fg-dim); }
+  .rank { display: flex; flex-direction: column; gap: 6px; }
+  .rank-row { display: grid; grid-template-columns: 2.1em minmax(0, 1fr) auto; gap: 8px; align-items: center; background: var(--bg2); border-radius: 10px; padding: .5rem .7rem; font-size: .92rem; }
+  .rank-row .pos { font-family: var(--font-mono); font-weight: 700; color: var(--fg-dim); }
+  .rank-row .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank-row .sc { font-family: var(--font-mono); font-weight: 700; }
+  .rank-row.p1 { background: var(--accent); color: var(--accent-fg); }
+  .rank-row.p1 .pos { color: var(--accent-fg); }
+  .rank-row.p2, .rank-row.p3 { border: 1px solid var(--accent); }
+  .rank-row.p2 .pos, .rank-row.p3 .pos { color: var(--accent-soft); }
+  .rank-more { font-size: .82rem; color: var(--fg-dim); margin: 8px 0 0; }
+  .final { margin-top: 22px; }
+  .final h2 { font-size: 1.5rem; margin-bottom: 14px; }
+  .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .podium { grid-template-columns: 1fr; } }
+  .podium div { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; }
+  .podium div.first { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .podium .place { font-family: var(--font-mono); font-size: .8rem; opacity: .8; }
+  .podium .who { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; margin: .2rem 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .podium .pts { font-family: var(--font-mono); font-weight: 700; }
+
+  /* modal de pregunta */
+  .scrim { position: fixed; inset: 0; background: rgba(8, 7, 7, .82); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal { background: var(--bg2); border: 1px solid var(--line); border-radius: 20px; max-width: 860px; width: 100%; max-height: 94vh; overflow-y: auto; padding: 28px; }
+  .eyebrow { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; flex-wrap: wrap; }
+  .eyebrow-r { display: flex; gap: 16px; align-items: center; }
+  .timer { font-family: var(--font-mono); font-weight: 700; font-size: 1.6rem; }
+  .timer.low { color: var(--accent-soft); }
+  .answered { font-family: var(--font-mono); font-size: .95rem; color: var(--fg-dim); }
+  .eyebrow .pts { font-family: var(--font-mono); font-weight: 700; font-size: 1.1rem; color: var(--fg-dim); }
+  .question { font-size: clamp(1.3rem, 2.9vw, 1.85rem); font-weight: 600; margin: .4rem 0 1.3rem; line-height: 1.3; text-wrap: balance; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .options { grid-template-columns: 1fr; } }
+  .opt { position: relative; overflow: hidden; text-align: left; padding: .9rem 1rem; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-size: 1.02rem; font-weight: 500; line-height: 1.3; display: flex; gap: .6rem; align-items: baseline; }
+  .opt .bar { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--fg) 10%, transparent); transition: width .4s ease; }
+  .opt .letter, .opt .t, .opt .n { position: relative; }
+  .opt .letter { font-family: var(--font-mono); font-weight: 700; color: var(--accent-soft); }
+  .opt .t { flex: 1; }
+  .opt .n { font-family: var(--font-mono); font-weight: 700; }
+  .opt.correct { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
+  .opt.correct .letter { color: var(--accent-fg); }
+  .opt.correct .bar { background: color-mix(in srgb, #000 18%, transparent); }
+  .opt.dim { opacity: .5; }
+  .explain { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: 1rem; line-height: 1.5; color: var(--fg-dim); }
+  .explain strong { color: var(--fg); }
+  .fastest { margin-top: 12px; font-size: .92rem; color: var(--fg-dim); }
+  .fastest b { color: var(--fg); }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; flex-wrap: wrap; }
+
+  /* encuestas */
+  .lock { display: inline-block; font-family: var(--font-mono); font-size: .72rem; font-weight: 700; letter-spacing: .06em; padding: .2rem .5rem; border-radius: 6px; border: 1px solid var(--line); text-transform: uppercase; margin-right: 6px; }
+  .lock.on { border-color: var(--accent); color: var(--accent-soft); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; color: var(--fg-dim); align-items: center; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .exp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 820px) { .exp-grid { grid-template-columns: 1fr; } }
+  .exp-card { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .exp-card.open { border-color: var(--accent); }
+  .exp-card h3 { font-size: 1.1rem; line-height: 1.3; }
+  .exp-top { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .count { font-family: var(--font-mono); font-size: .9rem; color: var(--fg-dim); }
+  .bar-row { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 3.2em; gap: 8px; align-items: center; font-size: .82rem; }
+  .who-lbl { font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  .who-lbl.b { color: var(--grey); } .who-lbl.a { color: var(--accent-soft); }
+  .track { height: 12px; background: var(--bg2); border-radius: 6px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 6px; transition: width .35s ease; }
+  .fill.b { background: var(--grey); } .fill.a { background: var(--accent); }
+  .bar-row .v { font-family: var(--font-mono); text-align: right; }
+  .delta { font-size: .88rem; color: var(--fg-dim); }
+  .delta strong { color: var(--fg); }
+  .pillar-steps { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .pillar-steps button { font-size: .82rem; padding: .45rem .8rem; }
+  .pillar-steps button[aria-current="step"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .pillar { display: flex; flex-direction: column; gap: 18px; }
+  .pillar.open { border-color: var(--accent); }
+  .pillar .q { font-size: clamp(1.35rem, 3vw, 1.9rem); font-weight: 600; line-height: 1.3; margin: 0; }
+  .vote-list { display: flex; flex-direction: column; gap: 10px; }
+  .vote { position: relative; overflow: hidden; padding: .9rem 1rem; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); display: flex; justify-content: space-between; gap: 12px; font-size: 1.05rem; }
+  .vote .bg { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--accent) 32%, transparent); transition: width .35s ease; }
+  .vote .t, .vote .c { position: relative; }
+  .vote .c { font-family: var(--font-mono); font-weight: 700; color: var(--accent-soft); }
+  .closing { margin: 0; border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; font-size: 1.2rem; line-height: 1.5; max-width: 62ch; }
+  .closing .by { display: block; margin-top: 6px; font-size: .82rem; color: var(--fg-dim); }
+  .pillar-nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title-block">
+      <h1 class="title-mark">The Last Dance <span class="yr">Gen IA 2026</span></h1>
+      <p>IA Generativa y Diseño · UTDT · clase final</p>
+    </div>
+    <div class="header-right">
+      <nav class="tabs" aria-label="Secciones">
+        <button data-tab="entrar">0 · Entrar</button>
+        <button data-tab="trivia">1 · Trivia</button>
+        <button data-tab="expectativa">2 · Expectativa vs. realidad</button>
+        <button data-tab="pilares">3 · Pilares</button>
+      </nav>
+      <div class="sala-chip" title="Para entrar tarde">
+        <div class="mini-qr" id="mini-qr"></div>
+        <div><b id="sala-code">····</b><span id="conn-count">0 conectados</span></div>
+      </div>
+      <button class="ghost small" id="btn-full">Pantalla completa</button>
+    </div>
+  </header>
+
+  <div class="status" id="status" hidden></div>
+
+  <!-- ENTRAR -->
+  <section id="view-entrar">
+    <div class="lobby">
+      <div class="big-qr" id="big-qr" aria-label="Código QR para entrar"></div>
+      <div class="join-info">
+        <h2>Escaneá el QR con el celular</h2>
+        <p class="join-url" id="join-url"></p>
+        <p class="label">Código de sala</p>
+        <div class="sala-big" id="sala-big">····</div>
+        <p class="label">Conectados · <span class="joined-count" id="joined-count">0</span></p>
+        <div class="joined" id="joined"></div>
+        <p class="hint" style="margin-top:18px">No hace falta cuenta: cada uno pone su nombre y listo.</p>
+        <p style="margin-top:18px"><span id="reset-sala"></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRIVIA -->
+  <section id="view-trivia" hidden>
+    <div class="section-head">
+      <div>
+        <h2>Trivia del cuatrimestre</h2>
+        <p>Cada uno responde desde su celular. Acertar suma la mitad de la casilla, y la otra mitad depende de qué tan rápido respondió.</p>
+      </div>
+      <div class="head-actions">
+        <button class="primary small" id="btn-spin">Girar la ruleta</button>
+        <span id="reset-trivia"></span>
+      </div>
+    </div>
+    <div class="trivia-grid">
+      <div>
+        <div class="board" id="board"></div>
+        <div class="card final" id="final-screen" hidden>
+          <h2>Resultado final</h2>
+          <div class="podium" id="podium"></div>
+        </div>
+      </div>
+      <aside class="card ranking" aria-label="Ranking">
+        <h3>Ranking <small id="rank-count"></small></h3>
+        <div class="rank" id="rank-list"></div>
+        <p class="rank-more" id="rank-more" hidden></p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- EXPECTATIVA -->
+  <section id="view-expectativa" hidden>
+    <div class="section-head">
+      <div>
+        <h2>Expectativa vs. realidad</h2>
+        <p>Abrí una pregunta y en los celulares aparece con dos escalas: cómo lo veían al empezar la materia y cómo lo ven hoy. Los votos son privados y los resultados quedan ocultos hasta que los muestres.</p>
+      </div>
+      <div class="head-actions">
+        <div class="legend"><span><i style="background:var(--grey)"></i>Al empezar</span><span><i style="background:var(--accent)"></i>Hoy</span></div>
+        <button class="small" id="btn-priv-exp"></button>
+      </div>
+    </div>
+    <div class="exp-grid" id="exp-grid"></div>
+  </section>
+
+  <!-- PILARES -->
+  <section id="view-pilares" hidden>
+    <div class="section-head">
+      <div>
+        <h2>Lo que se llevan</h2>
+        <p>Cinco pilares de la materia. Abrí la votación, charlen el resultado y después mostrá el cierre, que también aparece en los celulares.</p>
+      </div>
+      <div class="head-actions"><button class="small" id="btn-priv-pil"></button></div>
+    </div>
+    <div class="pillar-steps" id="pillar-steps"></div>
+    <div class="card pillar" id="pillar"></div>
+  </section>
+</div>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-question">
+    <div class="eyebrow">
+      <span class="pill" id="m-cat"></span>
+      <span class="eyebrow-r">
+        <span class="answered" id="m-answered"></span>
+        <span class="timer" id="m-timer"></span>
+        <span class="pts" id="m-pts"></span>
+      </span>
+    </div>
+    <div class="question" id="m-question"></div>
+    <div class="options" id="m-options"></div>
+    <div class="explain" id="m-explain" hidden></div>
+    <div class="fastest" id="m-fastest" hidden></div>
+    <div class="modal-foot">
+      <button class="ghost" id="btn-cancel">Cancelar pregunta</button>
+      <button class="primary" id="btn-reveal">Mostrar respuesta</button>
+      <button class="primary" id="btn-done" hidden>Volver al tablero</button>
+    </div>
+  </div>
+</div>
+
+<script src="qrcode.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="db.js"></script>
+<script src="contenido.js"></script>
+<script src="respuestas.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  var LETTERS = "ABCD";
+  var SAT = [80, 66, 52, 38, 26, 14, 4];
+  function headColor(ci) { return "hsl(358 " + SAT[ci] + "% 50%)"; }
+  function tileColor(ci) { return "hsl(358 " + SAT[ci] + "% 33%)"; }
+  function qOf(key) { var p = key.split("-"); return { ci: +p[0], qi: +p[1], cat: LD.CATS[+p[0]], q: LD.CATS[+p[0]].qs[+p[1]], ans: LD.ANSWERS[+p[0]][+p[1]] }; }
+
+  var db = LD.connect();
+  var uid = null, sala = null, base = null;
+  var S = { state: { phase: "lobby" }, players: {}, rounds: {}, answers: {}, votes: {} };
+  var local = { tab: "entrar", showExp: false, showPil: false, pilIndex: 0 };
+  try { var saved = JSON.parse(localStorage.getItem("ld-host-ui")); if (saved) { local.showExp = !!saved.showExp; local.showPil = !!saved.showPil; local.pilIndex = saved.pilIndex || 0; } } catch (e) {}
+  function saveLocal() { try { localStorage.setItem("ld-host-ui", JSON.stringify(local)); } catch (e) {} }
+
+  function status(msg) { var s = $("status"); if (!msg) { s.hidden = true; return; } s.hidden = false; s.innerHTML = ""; s.appendChild(el("div", "banner", msg)); }
+
+  // ---------- sala ----------
+  function newCode() {
+    var abc = "ABCDEFGHJKLMNPQRSTUVWXYZ", s = "";
+    for (var i = 0; i < 4; i++) s += abc[Math.floor(Math.random() * abc.length)];
+    return s;
+  }
+  function claim(code) {
+    return db.once("hosts/" + code).then(function (owner) {
+      if (owner && owner !== uid) return false;
+      if (owner === uid) return true;
+      return db.set("hosts/" + code, uid).then(function () { return true; }, function () { return false; });
+    });
+  }
+  function pickSala(fresh) {
+    var code = null;
+    if (!fresh) { try { code = localStorage.getItem("ld-sala"); } catch (e) {} }
+    if (!code) code = newCode();
+    return claim(code).then(function (ok) {
+      if (!ok) return pickSala(true);
+      try { localStorage.setItem("ld-sala", code); } catch (e) {}
+      return code;
+    });
+  }
+
+  var unsubs = [];
+  function startSala(code) {
+    unsubs.forEach(function (u) { u(); }); unsubs = [];
+    sala = code; base = "rooms/" + code;
+    S = { state: { phase: "lobby" }, players: {}, rounds: {}, answers: {}, votes: {} };
+    $("sala-code").textContent = code;
+    $("sala-big").textContent = code;
+    var url = new URL("jugar.html?sala=" + code + (db.local ? "&prueba=1" : ""), location.href).href;
+    $("join-url").textContent = url.replace(/^https?:\/\//, "");
+    drawQR($("big-qr"), url);
+    drawQR($("mini-qr"), url);
+    unsubs.push(db.on(base + "/state", function (v) { S.state = v || { phase: "lobby" }; renderModal(); renderExp(); renderPillar(); }));
+    unsubs.push(db.on(base + "/players", function (v) { S.players = v || {}; renderPlayers(); renderRanking(); }));
+    unsubs.push(db.on(base + "/rounds", function (v) { S.rounds = v || {}; renderBoard(); renderRanking(); renderModal(); }));
+    unsubs.push(db.on(base + "/answers", function (v) { S.answers = v || {}; renderModal(); renderRanking(); }));
+    unsubs.push(db.on(base + "/votes", function (v) { S.votes = v || {}; renderExp(); renderPillar(); }));
+    renderAll();
+  }
+
+  function drawQR(box, url) {
+    box.innerHTML = "";
+    var qr = qrcode(0, "M");
+    qr.addData(url);
+    qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }
+
+  function setState(st) { return db.set(base + "/state", st); }
+
+  // ---------- tabs ----------
+  function showTab(t) {
+    local.tab = t;
+    ["entrar", "trivia", "expectativa", "pilares"].forEach(function (v) { $("view-" + v).hidden = v !== t; });
+    document.querySelectorAll(".tabs button").forEach(function (b) {
+      if (b.dataset.tab === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    var ph = S.state.phase;
+    if (ph === "question" || ph === "reveal") return;
+    if (t === "entrar") setState({ phase: "lobby" });
+    else if (t === "trivia") setState({ phase: "board" });
+    else if (t === "pilares") setState({ phase: "pil", idx: local.pilIndex, open: false, closing: false });
+    else setState({ phase: "wait" });
+  }
+  document.querySelectorAll(".tabs button").forEach(function (b) { b.onclick = function () { showTab(b.dataset.tab); }; });
+
+  $("btn-full").onclick = function () {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+    } catch (e) {}
+  };
+
+  function resetControl(slotId, label, onYes) {
+    var slot = $(slotId);
+    function idle() { slot.innerHTML = ""; var b = el("button", "ghost small", label); b.onclick = ask; slot.appendChild(b); }
+    function ask() {
+      slot.innerHTML = "";
+      var box = el("span", "confirm-inline");
+      box.appendChild(el("span", null, "¿Seguro?"));
+      var y = el("button", "danger small", "Sí"), n = el("button", "ghost small", "No");
+      y.onclick = function () { onYes(); idle(); };
+      n.onclick = idle;
+      box.append(y, n); slot.appendChild(box);
+    }
+    idle();
+  }
+
+  // ---------- jugadores ----------
+  function playerList() {
+    return Object.keys(S.players).map(function (id) { return { id: id, name: (S.players[id] && S.players[id].name) || "Sin nombre" }; });
+  }
+  function renderPlayers() {
+    var list = playerList();
+    $("joined-count").textContent = list.length;
+    $("conn-count").textContent = list.length + (list.length === 1 ? " conectado" : " conectados");
+    var box = $("joined"); box.innerHTML = "";
+    list.sort(function (a, b) { return a.name.localeCompare(b.name, "es"); }).forEach(function (p) { box.appendChild(el("span", null, p.name)); });
+  }
+
+  // ---------- puntajes ----------
+  function computeScores() {
+    var sc = {};
+    Object.keys(S.players).forEach(function (id) { sc[id] = 0; });
+    Object.keys(S.rounds).forEach(function (k) {
+      var r = S.rounds[k];
+      if (!r || r.correct == null || !r.startedAt) return;
+      var pts = qOf(k).q.pts, ans = S.answers[k] || {};
+      Object.keys(ans).forEach(function (pid) {
+        var a = ans[pid];
+        if (!(pid in sc) || !a || a.o !== r.correct) return;
+        if (a.at > r.startedAt + r.dur + 1500) return;
+        sc[pid] += LD.score(pts, r.startedAt, r.dur, a.at);
+      });
+    });
+    return sc;
+  }
+  function ranked() {
+    var sc = computeScores();
+    var list = playerList().map(function (p) { return { id: p.id, name: p.name, score: sc[p.id] || 0 }; });
+    list.sort(function (a, b) { return b.score - a.score || a.name.localeCompare(b.name, "es"); });
+    var prev = null, pos = 0;
+    list.forEach(function (p, i) { if (p.score !== prev) { pos = i + 1; prev = p.score; } p.pos = pos; });
+    return list;
+  }
+  function publishScores() {
+    var sc = computeScores();
+    return db.set(base + "/scores", sc);
+  }
+  function renderRanking() {
+    var list = ranked();
+    var box = $("rank-list"); box.innerHTML = "";
+    $("rank-count").textContent = list.length ? list.length + " jugando" : "";
+    if (!list.length) { box.appendChild(el("p", "hint", "Todavía no entró nadie.")); }
+    var TOP = 12;
+    list.slice(0, TOP).forEach(function (p) {
+      var cls = "rank-row" + (p.score > 0 && p.pos <= 3 ? " p" + p.pos : "");
+      var row = el("div", cls);
+      row.append(el("span", "pos num", p.pos + "."), el("span", "nm", p.name), el("span", "sc num", String(p.score)));
+      box.appendChild(row);
+    });
+    var more = $("rank-more");
+    more.hidden = list.length <= TOP;
+    more.textContent = "y " + (list.length - TOP) + " más";
+    renderPodium(list);
+  }
+  function renderPodium(list) {
+    var total = LD.CATS.length * 4;
+    var done = Object.keys(S.rounds).filter(function (k) { return S.rounds[k] && S.rounds[k].done; }).length;
+    $("final-screen").hidden = done < total;
+    if (done < total) return;
+    var box = $("podium"); box.innerHTML = "";
+    list.slice(0, 3).forEach(function (p) {
+      var d = el("div", p.pos === 1 ? "first" : null);
+      d.append(el("div", "place", p.pos + "° puesto"), el("div", "who", p.name), el("div", "pts", p.score + " pts"));
+      box.appendChild(d);
+    });
+  }
+
+  // ---------- tablero ----------
+  function renderBoard() {
+    var board = $("board"); board.innerHTML = "";
+    LD.CATS.forEach(function (cat, ci) {
+      var col = el("div", "cat-col");
+      var head = el("div", "cat-head", cat.name); head.style.background = headColor(ci);
+      col.appendChild(head);
+      var row = el("div", "tiles-row");
+      cat.qs.forEach(function (q, qi) {
+        var k = ci + "-" + qi, r = S.rounds[k];
+        var tile = el("button", "tile");
+        tile.dataset.key = k;
+        if (r && r.done) {
+          tile.classList.add("used"); tile.disabled = true;
+          var ans = S.answers[k] || {}, ok = 0;
+          Object.keys(ans).forEach(function (pid) { if (ans[pid] && ans[pid].o === r.correct) ok++; });
+          var mark = el("span", "mark");
+          mark.append(el("span", null, ok + (ok === 1 ? " acertó" : " acertaron")), el("span", "p", q.pts + " pts"));
+          tile.appendChild(mark);
+          tile.setAttribute("aria-label", cat.name + ", " + q.pts + ", ya jugada");
+        } else {
+          tile.style.background = tileColor(ci);
+          tile.textContent = q.pts;
+          tile.setAttribute("aria-label", cat.name + ", " + q.pts + " puntos");
+          tile.onclick = function () { openQuestion(k); };
+        }
+        row.appendChild(tile);
+      });
+      col.appendChild(row);
+      board.appendChild(col);
+    });
+  }
+
+  var spinning = false;
+  $("btn-spin").onclick = function () {
+    if (spinning) return;
+    var tiles = Array.prototype.slice.call(document.querySelectorAll("#board .tile:not(.used)"));
+    if (!tiles.length) return;
+    spinning = true;
+    var btn = $("btn-spin"); btn.disabled = true;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var steps = reduce ? 1 : 18 + Math.floor(Math.random() * 8);
+    var i = 0, cur = null, delay = 55;
+    function tick() {
+      if (cur) cur.classList.remove("spin");
+      var next = tiles[Math.floor(Math.random() * tiles.length)];
+      if (tiles.length > 1) while (next === cur) next = tiles[Math.floor(Math.random() * tiles.length)];
+      cur = next; cur.classList.add("spin");
+      i++;
+      if (i < steps) { delay *= 1.12; setTimeout(tick, delay); }
+      else setTimeout(function () { cur.classList.remove("spin"); spinning = false; btn.disabled = false; openQuestion(cur.dataset.key); }, 800);
+    }
+    tick();
+  };
+
+  // ---------- pregunta ----------
+  function openQuestion(k) {
+    var q = qOf(k).q;
+    db.remove(base + "/answers/" + k).then(function () {
+      return db.set(base + "/rounds/" + k, { startedAt: db.TS, dur: (LD.SECONDS[q.pts] || 30) * 1000 });
+    }).then(function () {
+      return setState({ phase: "question", key: k });
+    });
+  }
+  var revealing = null;
+  function reveal() {
+    var st = S.state;
+    if (st.phase !== "question" || revealing === st.key) return;
+    revealing = st.key;
+    var k = st.key, c = qOf(k).ans.c;
+    S.rounds[k] = Object.assign({}, S.rounds[k], { correct: c });
+    db.update(base + "/rounds/" + k, { correct: c }).then(function () {
+      return setState({ phase: "reveal", key: k, correct: c });
+    }).then(publishScores).then(function () { revealing = null; });
+  }
+  $("btn-reveal").onclick = reveal;
+  $("btn-done").onclick = function () {
+    var k = S.state.key;
+    db.update(base + "/rounds/" + k, { done: true }).then(publishScores).then(function () { return setState({ phase: "board" }); });
+  };
+  $("btn-cancel").onclick = function () {
+    var k = S.state.key;
+    db.remove(base + "/rounds/" + k).then(function () { return db.remove(base + "/answers/" + k); }).then(function () { return setState({ phase: "board" }); });
+  };
+
+  function answerCount(k) { return Object.keys(S.answers[k] || {}).length; }
+
+  function renderModal() {
+    var st = S.state, open = st.phase === "question" || st.phase === "reveal";
+    $("scrim").hidden = !open;
+    if (!open || !st.key) return;
+    var info = qOf(st.key), r = S.rounds[st.key] || {};
+    var pill = $("m-cat"); pill.textContent = info.cat.name; pill.style.background = headColor(info.ci);
+    $("m-pts").textContent = info.q.pts + " pts";
+    $("m-question").textContent = info.q.q;
+    var n = answerCount(st.key), total = playerList().length;
+    $("m-answered").textContent = n + "/" + total + " respondieron";
+    var revealed = st.phase === "reveal";
+    var counts = [0, 0, 0, 0];
+    var ans = S.answers[st.key] || {};
+    Object.keys(ans).forEach(function (pid) { var o = ans[pid] && ans[pid].o; if (o >= 0 && o < 4) counts[o]++; });
+    var box = $("m-options"); box.innerHTML = "";
+    info.q.opts.forEach(function (o, i) {
+      var b = el("div", "opt" + (revealed ? (i === info.ans.c ? " correct" : " dim") : ""));
+      var bar = el("span", "bar"); bar.style.width = revealed && n ? (counts[i] / n * 100) + "%" : "0%";
+      b.append(bar, el("span", "letter", LETTERS[i]), el("span", "t", o));
+      if (revealed) b.appendChild(el("span", "n", String(counts[i])));
+      box.appendChild(b);
+    });
+    $("m-explain").hidden = !revealed;
+    $("m-fastest").hidden = !revealed;
+    if (revealed) {
+      var ex = $("m-explain"); ex.innerHTML = "";
+      ex.append(el("strong", null, "Respuesta " + LETTERS[info.ans.c] + ". "), document.createTextNode(info.ans.exp));
+      var fast = Object.keys(ans).filter(function (pid) { return ans[pid].o === info.ans.c && S.players[pid]; })
+        .sort(function (a, b) { return ans[a].at - ans[b].at; }).slice(0, 3)
+        .map(function (pid) { return S.players[pid].name; });
+      var f = $("m-fastest"); f.innerHTML = "";
+      if (fast.length) { f.append(document.createTextNode("Los más rápidos: ")); f.appendChild(el("b", null, fast.join(", "))); }
+      else f.textContent = "Nadie acertó esta.";
+      $("m-timer").textContent = "";
+    }
+    $("btn-reveal").hidden = revealed;
+    $("btn-cancel").hidden = revealed;
+    $("btn-done").hidden = !revealed;
+    if (!revealed && total > 0 && n >= total && r.startedAt) setTimeout(reveal, 900);
+  }
+
+  setInterval(function () {
+    var st = S.state;
+    if (st.phase !== "question" || !st.key) return;
+    var r = S.rounds[st.key];
+    if (!r || !r.startedAt) return;
+    var left = Math.ceil((r.startedAt + r.dur - db.now()) / 1000);
+    var t = $("m-timer");
+    t.textContent = Math.max(0, left) + "s";
+    t.classList.toggle("low", left <= 5);
+    if (left <= 0) reveal();
+  }, 250);
+
+  resetControl("reset-trivia", "Reiniciar trivia", function () {
+    db.remove(base + "/rounds").then(function () { return db.remove(base + "/answers"); })
+      .then(function () { return db.remove(base + "/scores"); }).then(function () { return setState({ phase: "board" }); });
+  });
+  resetControl("reset-sala", "Crear sala nueva", function () {
+    try { localStorage.removeItem("ld-sala"); } catch (e) {}
+    pickSala(true).then(startSala);
+  });
+
+  // ---------- privacidad ----------
+  function privButton(id, key, rerender) {
+    var b = $(id);
+    function paint() {
+      b.innerHTML = "";
+      b.append(el("span", "lock" + (local[key] ? "" : " on"), local[key] ? "visible" : "privado"), document.createTextNode(local[key] ? "Ocultar resultados" : "Mostrar resultados"));
+      b.setAttribute("aria-pressed", local[key] ? "true" : "false");
+    }
+    b.onclick = function () { local[key] = !local[key]; saveLocal(); paint(); rerender(); };
+    paint();
+  }
+
+  // ---------- expectativa ----------
+  function renderExp() {
+    var grid = $("exp-grid"); grid.innerHTML = "";
+    var st = S.state;
+    LD.EXPECT.forEach(function (e, i) {
+      var isOpen = st.phase === "exp" && st.idx === i;
+      var v = S.votes["exp-" + e.id] || {};
+      var ids = Object.keys(v);
+      var card = el("div", "card exp-card" + (isOpen ? " open" : ""));
+      card.appendChild(el("h3", null, e.q));
+      var top = el("div", "exp-top");
+      top.appendChild(el("span", "count", ids.length + (ids.length === 1 ? " respuesta" : " respuestas")));
+      var btn = el("button", isOpen ? "danger small" : "primary small", isOpen ? "Cerrar votación" : "Abrir en los celulares");
+      btn.onclick = function () { setState(isOpen ? { phase: "wait" } : { phase: "exp", idx: i }); };
+      top.appendChild(btn);
+      card.appendChild(top);
+      if (local.showExp && ids.length) {
+        var sb = 0, sa = 0, nb = 0, na = 0;
+        ids.forEach(function (pid) { var x = v[pid]; if (x && x.b != null) { sb += x.b + 1; nb++; } if (x && x.a != null) { sa += x.a + 1; na++; } });
+        var ab = nb ? sb / nb : null, aa = na ? sa / na : null;
+        [["b", "Al empezar", ab], ["a", "Hoy", aa]].forEach(function (r) {
+          var br = el("div", "bar-row");
+          br.appendChild(el("span", "who-lbl " + r[0], r[1]));
+          var tr = el("div", "track"), f = el("div", "fill " + r[0]);
+          f.style.width = r[2] == null ? "0%" : ((r[2] - 1) / 4 * 100) + "%";
+          tr.appendChild(f); br.appendChild(tr);
+          br.appendChild(el("span", "v", r[2] == null ? "–" : r[2].toFixed(1)));
+          card.appendChild(br);
+        });
+        var d = el("div", "delta");
+        if (ab != null && aa != null) {
+          var diff = aa - ab;
+          if (Math.abs(diff) < 0.25) d.textContent = "Casi igual que al empezar.";
+          else d.append(document.createTextNode(diff > 0 ? "Subió " : "Bajó "), el("strong", null, Math.abs(diff).toFixed(1)), document.createTextNode(" puntos en la escala de 1 (nada) a 5 (mucho)."));
+        }
+        card.appendChild(d);
+      } else if (!local.showExp) {
+        card.appendChild(el("p", "hint", "Resultados ocultos."));
+      }
+      grid.appendChild(card);
+    });
+  }
+
+  // ---------- pilares ----------
+  function renderPillar() {
+    var steps = $("pillar-steps"); steps.innerHTML = "";
+    LD.PILLARS.forEach(function (p, i) {
+      var b = el("button", null, (i + 1) + " · " + p.tag);
+      if (i === local.pilIndex) b.setAttribute("aria-current", "step");
+      b.onclick = function () { goPillar(i); };
+      steps.appendChild(b);
+    });
+    var i = local.pilIndex, p = LD.PILLARS[i], st = S.state;
+    var onThis = st.phase === "pil" && st.idx === i;
+    var isOpen = onThis && st.open, closing = onThis && st.closing;
+    var box = $("pillar"); box.innerHTML = "";
+    box.className = "card pillar" + (isOpen ? " open" : "");
+    var top = el("div"); top.appendChild(el("span", "pill", "Pilar " + (i + 1) + " de " + LD.PILLARS.length + " · " + p.tag));
+    box.append(top, el("h3", "q", p.q));
+    var v = S.votes["pil-" + i] || {}, ids = Object.keys(v), counts = [0, 0, 0, 0];
+    ids.forEach(function (pid) { var o = v[pid] && v[pid].o; if (o >= 0 && o < 4) counts[o]++; });
+    var list = el("div", "vote-list");
+    p.opts.forEach(function (o, j) {
+      var row = el("div", "vote");
+      var bg = el("span", "bg"); bg.style.width = local.showPil && ids.length ? (counts[j] / ids.length * 100) + "%" : "0%";
+      row.append(bg, el("span", "t", LETTERS[j] + " · " + o));
+      if (local.showPil) row.appendChild(el("span", "c num", String(counts[j])));
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+    box.appendChild(el("p", "hint", ids.length + (ids.length === 1 ? " voto" : " votos") + (local.showPil ? "" : " · resultados ocultos")));
+    if (closing) {
+      var c = el("blockquote", "closing", p.close);
+      c.appendChild(el("span", "by", "La cátedra"));
+      box.appendChild(c);
+    }
+    var nav = el("div", "pillar-nav");
+    var prev = el("button", "ghost", "← Anterior"); prev.disabled = i === 0;
+    prev.onclick = function () { goPillar(i - 1); };
+    var mid = el("div", "head-actions");
+    var vb = el("button", isOpen ? "danger" : "primary", isOpen ? "Cerrar votación" : "Abrir votación");
+    vb.onclick = function () { setState({ phase: "pil", idx: i, open: !isOpen, closing: closing }); };
+    var cb = el("button", closing ? "ghost" : "primary", closing ? "Ocultar cierre" : "Mostrar cierre");
+    cb.onclick = function () { setState({ phase: "pil", idx: i, open: false, closing: !closing }); };
+    mid.append(vb, cb);
+    var next = el("button", "ghost", "Siguiente →"); next.disabled = i === LD.PILLARS.length - 1;
+    next.onclick = function () { goPillar(i + 1); };
+    nav.append(prev, mid, next);
+    box.appendChild(nav);
+  }
+  function goPillar(i) {
+    local.pilIndex = i; saveLocal();
+    setState({ phase: "pil", idx: i, open: false, closing: false });
+    renderPillar();
+  }
+
+  function renderAll() { renderPlayers(); renderBoard(); renderRanking(); renderModal(); renderExp(); renderPillar(); }
+
+  // ---------- arranque ----------
+  privButton("btn-priv-exp", "showExp", renderExp);
+  privButton("btn-priv-pil", "showPil", renderPillar);
+  showTabLocal("entrar");
+  function showTabLocal(t) {
+    local.tab = t;
+    ["entrar", "trivia", "expectativa", "pilares"].forEach(function (v) { $("view-" + v).hidden = v !== t; });
+    document.querySelectorAll(".tabs button").forEach(function (b) {
+      if (b.dataset.tab === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+  }
+  if (db.local) status("Modo de prueba: falta la configuración de Firebase, así que solo se conectan pestañas de este mismo navegador.");
+  db.ready.then(function (id) {
+    uid = id;
+    return pickSala(false);
+  }).then(startSala).catch(function (e) {
+    var code = e && e.code ? e.code : "";
+    if (/operation-not-allowed|admin-restricted/.test(code)) status("Firebase rechazó el acceso: activá el proveedor \"Anónimo\" en Authentication > Sign-in method.");
+    else status("No se pudo conectar con Firebase (" + (code || (e && e.message) || "error") + "). Revisá firebase-config.js.");
+  });
+  var offlineTimer = null;
+  db.onConnected(function (ok) {
+    if (db.local) return;
+    clearTimeout(offlineTimer);
+    if (ok) status(null);
+    else offlineTimer = setTimeout(function () { status("Sin conexión con Firebase. Revisá el wifi."); }, 4000);
+  });
+})();
+</script>
+</body>
+</html>

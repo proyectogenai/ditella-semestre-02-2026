@@ -73,7 +73,7 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-  var LETTERS = "ABCD";
+  var LETTERS = "ABCDEF";
   var screen = $("screen");
 
   function status(msg) { var s = $("status"); if (!msg) { s.hidden = true; return; } s.hidden = false; s.innerHTML = ""; s.appendChild(el("div", "banner", msg)); }

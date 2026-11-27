@@ -274,7 +274,7 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-  var LETTERS = "ABCD";
+  var LETTERS = "ABCDEF";
   var SAT = [80, 66, 52, 38, 26, 14, 4];
   function headColor(ci) { return "hsl(358 " + SAT[ci] + "% 50%)"; }
   function tileColor(ci) { return "hsl(358 " + SAT[ci] + "% 33%)"; }

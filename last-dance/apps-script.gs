@@ -103,7 +103,7 @@ function handle_(p, body) {
         key = "vot:" + s + ":" + v + ":" + pid;
         if (p.d == null || p.d === "") { PROPS.deleteProperty(key); return out_({ ok: true }); }
         var d = JSON.parse(p.d), clean = {};
-        ["o", "b", "a"].forEach(function (f) { if (typeof d[f] === "number" && d[f] >= 0 && d[f] <= 4) clean[f] = d[f]; });
+        ["o", "b", "a"].forEach(function (f) { if (typeof d[f] === "number" && d[f] >= 0 && d[f] <= 5) clean[f] = d[f]; });
         PROPS.setProperty(key, JSON.stringify(clean));
         return out_({ ok: true });
 
@@ -191,9 +191,9 @@ function votesTables_(s, labels) {
   });
   var pil = [["Pilar", "Pregunta", "Opción", "Votos"]];
   (labels.pillars || []).forEach(function (p, i) {
-    var c = [0, 0, 0, 0];
-    (votes["pil-" + i] || []).forEach(function (x) { if (x.o >= 0 && x.o < 4) c[x.o]++; });
-    (p.opts || []).forEach(function (o, j) { pil.push([p.tag, p.q, "ABCD"[j] + " · " + o, c[j]]); });
+    var opts = p.opts || [], c = opts.map(function () { return 0; });
+    (votes["pil-" + i] || []).forEach(function (x) { if (x.o >= 0 && x.o < opts.length) c[x.o]++; });
+    opts.forEach(function (o, j) { pil.push([p.tag, p.q, "ABCDEF"[j] + " · " + o, c[j]]); });
   });
   return { Expectativa: exp, Pilares: pil };
 }

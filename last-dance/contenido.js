@@ -95,7 +95,7 @@ LD.PILLARS = [
     opts: ["Decidir qué está bien y qué no", "Generar variaciones", "Escribir un prompt", "Hacer tareas repetitivas"],
     close: "La herramienta genera; el criterio decide. Es lo más importante que se llevan de esta materia, y es lo único que nadie les puede automatizar." },
   { tag: "Mal uso", q: "¿Cuál de estos usos te parece más problemático?",
-    opts: ["Clonar una voz sin permiso", "Imitar el estilo de un ilustrador vivo", "Presentar como propio algo hecho con IA sin decirlo", "Generar imágenes de personas reales"],
+    opts: ["Clonar una voz sin permiso", "Imitar el estilo de un ilustrador vivo", "Presentar como propio algo hecho con IA sin decirlo", "Generar imágenes de personas reales", "Todas me parecen igual de graves"],
     close: "Casi todos los malos usos tienen algo en común: alguien no dio su permiso, o alguien no se enteró. Contar cómo trabajaron también es parte del oficio." },
   { tag: "Ética en los modelos", q: "Los modelos aprenden de los datos con que se entrenan. ¿Qué te preocupa más?",
     opts: ["Que repitan sesgos y estereotipos", "Que se entrenen con obra ajena sin permiso", "Que faciliten deepfakes", "Que no se sepa qué datos usaron"],

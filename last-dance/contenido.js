@@ -76,7 +76,7 @@ LD.CATS = [
 ];
 
 // segundos para responder, según el valor de la casilla
-LD.SECONDS = { 100: 20, 200: 25, 300: 30, 400: 40 };
+LD.SECONDS = { 100: 25, 200: 30, 300: 35, 400: 45 };
 
 LD.SCALE = ["Nada", "Poco", "Algo", "Bastante", "Mucho"];
 

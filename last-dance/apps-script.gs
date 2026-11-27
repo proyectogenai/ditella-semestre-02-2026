@@ -1,0 +1,163 @@
+// The Last Dance · Gen IA 2026 — receptor de respuestas en Google Apps Script.
+//
+// Cómo instalarlo (una sola vez):
+// 1. En la planilla: Extensiones > Apps Script. Borrá lo que haya y pegá este archivo entero.
+// 2. Implementar > Nueva implementación > tipo "Aplicación web".
+//    Ejecutar como: Yo. Quién tiene acceso: Cualquier usuario.
+// 3. Autorizá los permisos y copiá la URL que termina en /exec.
+//
+// Durante el juego los datos viven en la memoria del script (rápido). El botón
+// "Guardar en la planilla" de la pantalla del docente vuelca todo en hojas de esta planilla.
+
+var PROPS = PropertiesService.getScriptProperties();
+var CACHE = CacheService.getScriptCache();
+var SIX_HOURS = 21600;
+
+function doGet(e) {
+  return handle_(e.parameter || {}, {});
+}
+
+function doPost(e) {
+  var body = {};
+  try { body = JSON.parse((e.postData && e.postData.contents) || "{}"); } catch (err) {}
+  return handle_(e.parameter || {}, body);
+}
+
+function out_(o) {
+  o.t = Date.now();
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function sala_(p) {
+  var s = String(p.s || "").toUpperCase();
+  if (!/^[A-Z]{4}$/.test(s)) throw new Error("sala");
+  return s;
+}
+
+function id_(v) {
+  var x = String(v || "");
+  if (!/^[A-Za-z0-9_-]{4,40}$/.test(x)) throw new Error("id");
+  return x;
+}
+
+function getPub_(s) {
+  var j = CACHE.get("pub:" + s);
+  if (j == null) {
+    j = PROPS.getProperty("pub:" + s);
+    if (j) CACHE.put("pub:" + s, j, SIX_HOURS);
+  }
+  return j ? JSON.parse(j) : null;
+}
+
+function checkHost_(s, k) {
+  k = String(k || "");
+  if (!/^[A-Za-z0-9]{16,64}$/.test(k)) throw new Error("clave");
+  var sec = PROPS.getProperty("sec:" + s);
+  if (!sec) { PROPS.setProperty("sec:" + s, k); return; }
+  if (sec !== k) throw new Error("sala ocupada");
+}
+
+function handle_(p, body) {
+  var now = Date.now();
+  try {
+    var s = sala_(p);
+    var pid, key;
+    switch (p.a) {
+      case "pub":
+        return out_({ ok: true, pub: getPub_(s) });
+
+      case "join":
+        pid = id_(p.p);
+        var name = String(p.n || "").replace(/\s+/g, " ").trim().slice(0, 28);
+        if (!name) return out_({ ok: false, error: "nombre" });
+        PROPS.setProperty("ply:" + s + ":" + pid, JSON.stringify({ name: name, at: now }));
+        return out_({ ok: true });
+
+      case "ans":
+        pid = id_(p.p);
+        var k = String(p.k || ""), o = Number(p.o);
+        if (!/^\d-\d$/.test(k) || !(o >= 0 && o <= 3)) return out_({ ok: false, error: "datos" });
+        var pub = getPub_(s), st = pub && pub.state, r = pub && pub.rounds && pub.rounds[k];
+        if (!st || st.phase !== "question" || st.key !== k || !r || !r.startedAt) return out_({ ok: false, error: "cerrada" });
+        if (now > r.startedAt + r.dur + 1500) return out_({ ok: false, error: "tiempo" });
+        key = "ans:" + s + ":" + k + ":" + pid;
+        if (PROPS.getProperty(key)) return out_({ ok: false, error: "ya" });
+        PROPS.setProperty(key, JSON.stringify({ o: o, at: now }));
+        return out_({ ok: true, at: now });
+
+      case "vote":
+        pid = id_(p.p);
+        var v = String(p.v || "");
+        if (!/^(exp-[a-z]+|pil-\d)$/.test(v)) return out_({ ok: false, error: "datos" });
+        key = "vot:" + s + ":" + v + ":" + pid;
+        if (p.d == null || p.d === "") { PROPS.deleteProperty(key); return out_({ ok: true }); }
+        var d = JSON.parse(p.d), clean = {};
+        ["o", "b", "a"].forEach(function (f) { if (typeof d[f] === "number" && d[f] >= 0 && d[f] <= 4) clean[f] = d[f]; });
+        PROPS.setProperty(key, JSON.stringify(clean));
+        return out_({ ok: true });
+
+      case "host":
+        checkHost_(s, p.k);
+        if (body.pub) {
+          var j = JSON.stringify(body.pub);
+          PROPS.setProperty("pub:" + s, j);
+          CACHE.put("pub:" + s, j, SIX_HOURS);
+        }
+        return out_({ ok: true });
+
+      case "all":
+        checkHost_(s, p.k);
+        return out_({ ok: true, all: collect_(s) });
+
+      case "clear":
+        checkHost_(s, p.k);
+        var q = String(p.q || "*");
+        var prefix = "ans:" + s + ":" + (q === "*" ? "" : q + ":");
+        Object.keys(PROPS.getProperties()).forEach(function (name) {
+          if (name.indexOf(prefix) === 0) PROPS.deleteProperty(name);
+        });
+        return out_({ ok: true });
+
+      case "export":
+        checkHost_(s, p.k);
+        exportTables_(s, body.tables || {});
+        return out_({ ok: true });
+    }
+    return out_({ ok: false, error: "accion" });
+  } catch (err) {
+    return out_({ ok: false, error: String(err && err.message || err) });
+  }
+}
+
+function collect_(s) {
+  var all = PROPS.getProperties();
+  var res = { players: {}, answers: {}, votes: {} };
+  Object.keys(all).forEach(function (name) {
+    var parts = name.split(":");
+    if (parts[1] !== s) return;
+    var val;
+    try { val = JSON.parse(all[name]); } catch (e) { return; }
+    if (parts[0] === "ply" && parts.length === 3) res.players[parts[2]] = val;
+    else if (parts[0] === "ans" && parts.length === 4) {
+      (res.answers[parts[2]] = res.answers[parts[2]] || {})[parts[3]] = val;
+    } else if (parts[0] === "vot" && parts.length === 4) {
+      (res.votes[parts[2]] = res.votes[parts[2]] || {})[parts[3]] = val;
+    }
+  });
+  return res;
+}
+
+function exportTables_(s, tables) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  Object.keys(tables).forEach(function (title) {
+    var rows = tables[title];
+    if (!Array.isArray(rows) || !rows.length) return;
+    var name = (s + " · " + title).slice(0, 90);
+    var sh = ss.getSheetByName(name) || ss.insertSheet(name);
+    sh.clearContents();
+    var width = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+    var grid = rows.map(function (r) { var x = r.slice(); while (x.length < width) x.push(""); return x; });
+    sh.getRange(1, 1, grid.length, width).setValues(grid);
+    sh.setFrozenRows(1);
+  });
+}

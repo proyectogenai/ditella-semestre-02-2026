@@ -167,6 +167,7 @@
         <div class="mini-qr" id="mini-qr"></div>
         <div><b id="sala-code">····</b><span id="conn-count">0 conectados</span></div>
       </div>
+      <button class="ghost small" id="btn-save">Guardar en la planilla</button>
       <button class="ghost small" id="btn-full">Pantalla completa</button>
     </div>
   </header>
@@ -270,11 +271,8 @@
 </div>
 
 <script src="qrcode.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="db.js"></script>
+<script src="config.js"></script>
+<script src="conexion.js"></script>
 <script src="contenido.js"></script>
 <script src="respuestas.js"></script>
 <script>
@@ -288,8 +286,8 @@
   function tileColor(ci) { return "hsl(358 " + SAT[ci] + "% 33%)"; }
   function qOf(key) { var p = key.split("-"); return { ci: +p[0], qi: +p[1], cat: LD.CATS[+p[0]], q: LD.CATS[+p[0]].qs[+p[1]], ans: LD.ANSWERS[+p[0]][+p[1]] }; }
 
-  var db = LD.connect();
-  var uid = null, sala = null, base = null;
+  var db = null;
+  var sala = null, base = null;
   var S = { state: { phase: "lobby" }, players: {}, rounds: {}, answers: {}, votes: {} };
   var local = { tab: "entrar", showExp: false, showPil: false, pilIndex: 0 };
   try { var saved = JSON.parse(localStorage.getItem("ld-host-ui")); if (saved) { local.showExp = !!saved.showExp; local.showPil = !!saved.showPil; local.pilIndex = saved.pilIndex || 0; } } catch (e) {}
@@ -303,21 +301,20 @@
     for (var i = 0; i < 4; i++) s += abc[Math.floor(Math.random() * abc.length)];
     return s;
   }
-  function claim(code) {
-    return db.once("hosts/" + code).then(function (owner) {
-      if (owner && owner !== uid) return false;
-      if (owner === uid) return true;
-      return db.set("hosts/" + code, uid).then(function () { return true; }, function () { return false; });
-    });
-  }
-  function pickSala(fresh) {
+  function openSala(fresh, tries) {
     var code = null;
     if (!fresh) { try { code = localStorage.getItem("ld-sala"); } catch (e) {} }
     if (!code) code = newCode();
-    return claim(code).then(function (ok) {
-      if (!ok) return pickSala(true);
+    var api = LD.hostApi(code);
+    return api.claim().then(function () {
       try { localStorage.setItem("ld-sala", code); } catch (e) {}
-      return code;
+      if (db && db !== api) db.stop();
+      db = api;
+      startSala(code);
+    }, function (e) {
+      api.stop();
+      if (e && e.message === "sala ocupada" && (tries || 0) < 5) return openSala(true, (tries || 0) + 1);
+      throw e;
     });
   }
 
@@ -328,10 +325,11 @@
     S = { state: { phase: "lobby" }, players: {}, rounds: {}, answers: {}, votes: {} };
     $("sala-code").textContent = code;
     $("sala-big").textContent = code;
-    var url = new URL("jugar.html?sala=" + code + (db.local ? "&prueba=1" : ""), location.href).href;
+    var url = new URL("jugar.html?sala=" + code + LD.apiParam, location.href).href;
     $("join-url").textContent = url.replace(/^https?:\/\//, "");
     drawQR($("big-qr"), url);
     drawQR($("mini-qr"), url);
+    db.onConnected(onConn);
     unsubs.push(db.on(base + "/state", function (v) { S.state = v || { phase: "lobby" }; renderModal(); renderExp(); renderPillar(); }));
     unsubs.push(db.on(base + "/players", function (v) { S.players = v || {}; renderPlayers(); renderRanking(); }));
     unsubs.push(db.on(base + "/rounds", function (v) { S.rounds = v || {}; renderBoard(); renderRanking(); renderModal(); }));
@@ -348,7 +346,7 @@
     box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   }
 
-  function setState(st) { return db.set(base + "/state", st); }
+  function setState(st) { return db ? db.set(base + "/state", st) : Promise.resolve(); }
 
   // ---------- tabs ----------
   function showTab(t) {
@@ -537,7 +535,7 @@
   $("btn-reveal").onclick = reveal;
   $("btn-done").onclick = function () {
     var k = S.state.key;
-    db.update(base + "/rounds/" + k, { done: true }).then(publishScores).then(function () { return setState({ phase: "board" }); });
+    db.update(base + "/rounds/" + k, { done: true }).then(publishScores).then(function () { autoSave(); return setState({ phase: "board" }); });
   };
   $("btn-cancel").onclick = function () {
     var k = S.state.key;
@@ -589,7 +587,7 @@
 
   setInterval(function () {
     var st = S.state;
-    if (st.phase !== "question" || !st.key) return;
+    if (!db || st.phase !== "question" || !st.key) return;
     var r = S.rounds[st.key];
     if (!r || !r.startedAt) return;
     var left = Math.ceil((r.startedAt + r.dur - db.now()) / 1000);
@@ -605,7 +603,7 @@
   });
   resetControl("reset-sala", "Crear sala nueva", function () {
     try { localStorage.removeItem("ld-sala"); } catch (e) {}
-    pickSala(true).then(startSala);
+    openSala(true).catch(showErr);
   });
 
   // ---------- privacidad ----------
@@ -633,7 +631,7 @@
       var top = el("div", "exp-top");
       top.appendChild(el("span", "count", ids.length + (ids.length === 1 ? " respuesta" : " respuestas")));
       var btn = el("button", isOpen ? "danger small" : "primary small", isOpen ? "Cerrar votación" : "Abrir en los celulares");
-      btn.onclick = function () { setState(isOpen ? { phase: "wait" } : { phase: "exp", idx: i }); };
+      btn.onclick = function () { if (isOpen) autoSave(); setState(isOpen ? { phase: "wait" } : { phase: "exp", idx: i }); };
       top.appendChild(btn);
       card.appendChild(top);
       if (local.showExp && ids.length) {
@@ -701,7 +699,7 @@
     prev.onclick = function () { goPillar(i - 1); };
     var mid = el("div", "head-actions");
     var vb = el("button", isOpen ? "danger" : "primary", isOpen ? "Cerrar votación" : "Abrir votación");
-    vb.onclick = function () { setState({ phase: "pil", idx: i, open: !isOpen, closing: closing }); };
+    vb.onclick = function () { if (isOpen) autoSave(); setState({ phase: "pil", idx: i, open: !isOpen, closing: closing }); };
     var cb = el("button", closing ? "ghost" : "primary", closing ? "Ocultar cierre" : "Mostrar cierre");
     cb.onclick = function () { setState({ phase: "pil", idx: i, open: false, closing: !closing }); };
     mid.append(vb, cb);
@@ -716,6 +714,49 @@
     renderPillar();
   }
 
+  // ---------- planilla ----------
+  function buildTables() {
+    var names = {};
+    playerList().forEach(function (p) { names[p.id] = p.name; });
+    var rank = [["Puesto", "Nombre", "Puntos"]].concat(ranked().map(function (p) { return [p.pos, p.name, p.score]; }));
+    var trivia = [["Categoría", "Casilla", "Pregunta", "Nombre", "Respondió", "Correcta", "Acertó", "Puntos", "Segundos"]];
+    Object.keys(S.rounds).sort().forEach(function (k) {
+      var r = S.rounds[k];
+      if (!r || r.correct == null) return;
+      var info = qOf(k), ans = S.answers[k] || {};
+      Object.keys(ans).forEach(function (pid) {
+        var a = ans[pid], ok = a.o === r.correct;
+        trivia.push([info.cat.name, info.q.pts, info.q.q, names[pid] || "?", LETTERS[a.o], LETTERS[r.correct], ok ? "sí" : "no",
+          ok ? LD.score(info.q.pts, r.startedAt, r.dur, a.at) : 0, Math.round((a.at - r.startedAt) / 100) / 10]);
+      });
+    });
+    var exp = [["Pregunta", "Al empezar (1 a 5)", "Hoy (1 a 5)"]];
+    LD.EXPECT.forEach(function (e) {
+      var v = S.votes["exp-" + e.id] || {};
+      Object.keys(v).forEach(function (pid) { var x = v[pid]; exp.push([e.q, x.b != null ? x.b + 1 : "", x.a != null ? x.a + 1 : ""]); });
+    });
+    var pil = [["Pilar", "Pregunta", "Opción", "Votos"]];
+    LD.PILLARS.forEach(function (p, i) {
+      var v = S.votes["pil-" + i] || {}, c = [0, 0, 0, 0];
+      Object.keys(v).forEach(function (pid) { var o = v[pid] && v[pid].o; if (o >= 0 && o < 4) c[o]++; });
+      p.opts.forEach(function (o, j) { pil.push([p.tag, p.q, LETTERS[j] + " · " + o, c[j]]); });
+    });
+    return { Ranking: rank, Trivia: trivia, Expectativa: exp, Pilares: pil };
+  }
+  var saveBtn = $("btn-save"), saveTimer = null;
+  function saveSheet() {
+    if (!db) return;
+    saveBtn.disabled = true; saveBtn.textContent = "Guardando…";
+    db.exportTables(buildTables()).then(function () {
+      var d = new Date();
+      saveBtn.textContent = "Guardado " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
+    }, function () {
+      saveBtn.textContent = "No se pudo guardar · reintentar";
+    }).then(function () { saveBtn.disabled = false; });
+  }
+  function autoSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveSheet, 2500); }
+  saveBtn.onclick = saveSheet;
+
   function renderAll() { renderPlayers(); renderBoard(); renderRanking(); renderModal(); renderExp(); renderPillar(); }
 
   // ---------- arranque ----------
@@ -729,22 +770,18 @@
       if (b.dataset.tab === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
   }
-  if (db.local) status("Modo de prueba: falta la configuración de Firebase, así que solo se conectan pestañas de este mismo navegador.");
-  db.ready.then(function (id) {
-    uid = id;
-    return pickSala(false);
-  }).then(startSala).catch(function (e) {
-    var code = e && e.code ? e.code : "";
-    if (/operation-not-allowed|admin-restricted/.test(code)) status("Firebase rechazó el acceso: activá el proveedor \"Anónimo\" en Authentication > Sign-in method.");
-    else status("No se pudo conectar con Firebase (" + (code || (e && e.message) || "error") + "). Revisá firebase-config.js.");
-  });
+  function showErr(e) {
+    var m = (e && e.message) || "error";
+    if (m === "sin-url") status("Falta la URL del script de la planilla en config.js.");
+    else status("No se pudo conectar con la planilla (" + m + "). Revisá internet y la URL del script.");
+  }
   var offlineTimer = null;
-  db.onConnected(function (ok) {
-    if (db.local) return;
+  function onConn(ok) {
     clearTimeout(offlineTimer);
     if (ok) status(null);
-    else offlineTimer = setTimeout(function () { status("Sin conexión con Firebase. Revisá el wifi."); }, 4000);
-  });
+    else offlineTimer = setTimeout(function () { status("Se perdió la conexión con la planilla. Reintentando…"); }, 3000);
+  }
+  openSala(false).catch(showErr);
 })();
 </script>
 </body>

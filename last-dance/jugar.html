@@ -52,11 +52,8 @@
   <div class="screen" id="screen"></div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="db.js"></script>
+<script src="config.js"></script>
+<script src="conexion.js"></script>
 <script src="contenido.js"></script>
 <script>
 (function () {
@@ -74,7 +71,7 @@
     return;
   }
   var sala = m[1].toUpperCase(), base = "rooms/" + sala;
-  var db = LD.connect();
+  var db = LD.playerApi(sala);
   var uid = null;
   var S = { state: null, me: null, rounds: {}, scores: {}, players: {}, myAnswers: {}, myVotes: {} };
   var draft = {};
@@ -86,7 +83,6 @@
     db.on(base + "/players/" + uid, function (v) { S.me = v; render(); });
     db.on(base + "/rounds", function (v) { S.rounds = v || {}; render(); });
     db.on(base + "/scores", function (v) { S.scores = v || {}; render(); });
-    db.on(base + "/players", function (v) { S.players = v || {}; renderMe(); });
   }).catch(function () {
     status("No se pudo conectar. Avisale al docente.");
   });
@@ -108,7 +104,8 @@
   }
 
   function myRank() {
-    var ids = Object.keys(S.players);
+    var ids = Object.keys(S.scores);
+    if (ids.indexOf(uid) === -1) ids.push(uid);
     var mine = S.scores[uid] || 0;
     var better = ids.filter(function (id) { return (S.scores[id] || 0) > mine; }).length;
     return { score: mine, pos: better + 1, total: ids.length };

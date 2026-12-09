@@ -709,3 +709,24 @@ Static camera, locked off. The small ice-blue furry monster with the red scarf a
 ```
 
 Siguiente: la pieza del Hermano, cuando me digas.
+
+---
+
+## Anexo: escena de la escalera (Vizcom, 07/12)
+
+Cámara fija y nueve cuadros clave, todos hechos como ediciones de la escalera
+vacía en el mismo chat de ChatGPT: vacía; Mamá baja y Hermana sube; Papá baja
+y Abuelo sube; Hermano cruza al pie; Hermana baja y Hermano sube; Abuelo
+tropieza y Mamá sube; Papá y Mamá se acercan en el descanso; Hermano baja y
+Hermana cruza al pie; vacía. Para esta escena se levantó la regla de dos
+personajes en movimiento: se buscaba caos. El choque entre Papá y Mamá lo
+resuelve Vizcom, porque como frame quedaba mal. Se genera a velocidad normal
+y se acelera en el montaje.
+
+El prompt original no quedó guardado. Este es una reconstrucción hecha
+después, con la misma estructura que los demás prompts de Vizcom de esta
+etapa.
+
+```text
+Static camera, locked off, the same wide view of the plush staircase in every keyframe. The family is late and in a hurry: they rush up and down the stairs in quick bursts, crossing each other, following the keyframes in order. The staircase starts empty. The violet one with the red handbag hurries down while the small lilac one with the red tutu scrambles up, and they squeeze past each other. The big-bellied blue one with the mustache stomps down while the elder in the cream cardigan climbs up with his cane, step by step. The student with the red tie dashes across the frame at the foot of the stairs and out. The small lilac one runs back down while the student hurries up. The elder catches his foot on a step and trips, wobbles and steadies himself with his cane, while the violet one rushes up past him. On the landing, the big-bellied one and the violet one hurry toward each other without looking, bump softly belly to belly, bounce back a little, and keep going. The student runs down while the small lilac one dashes across the foot of the stairs and out. Everyone leaves the frame and the staircase ends empty, exactly as it started. MOTION: lively, hurried slapstick cartoon animation, like a chaotic morning rush in a 3D animated family film: natural weight, quick anticipation before each run, off-balance wobbles and soft follow-through in the fur, the scarves, the tie, the tutu and the handbag; soft plush squash and stretch only in the fur and clothes, never in the body shape. Each character keeps exactly the same design in every frame: the same face, the same fur color, the same proportions, the same accessories; the same two round white eyes with black pupils plus the smaller third eye centered above them, the same cat ears and the same round black nose, all the time. The big-bellied one and the student are never close to each other. The staircase, the railing and the walls stay exactly as in the keyframes: nothing disappears, nothing new appears, nothing moves by itself. The mouths stay closed, nobody talks, nobody looks at the camera. Avoid: morphing, face changing, changing fur color, merged characters, mixed features between characters, extra eyes, missing third eye, merged eyes, extra limbs, missing limbs, distorted body, stretched body, melting, warping, flickering, jitter, shaky camera, camera movement, sudden cuts, new characters appearing, duplicated character, characters falling down the stairs, flying, floating, looking at the camera, talking, lip sync, text, logos, watermark, realistic style, photorealism, dark lighting, blur, no tails.
+```

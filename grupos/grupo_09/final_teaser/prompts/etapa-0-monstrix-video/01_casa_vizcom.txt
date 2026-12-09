@@ -1,0 +1,21 @@
+PRUEBA VIZCOM - ESCENA 01 CASA (alternativa a Flow)
+Vizcom: bloque Animate, modo Key Frames, 16:9, 8 s (o lo mas cercano que ofrezca el menu Duration).
+
+FRAMES (los mismos que para Flow, no se regeneran):
+- Primer frame: toma_01_frame_v1.png (casa por fuera al atardecer).
+- Ultimo frame: el de la puerta abierta con NODI y la sopa (prompt en 01_casa.txt).
+
+PROMPT DE MOVIMIENTO (Vizcom pide describir el movimiento, no la escena: la escena ya la dan los dos frames):
+
+Slow, smooth camera push-in toward the round red front door of the plush house at sunset. The door swings open softly from inside, revealing the warm amber-lit room, where the small ice-blue furry monster with the red scarf and red earmuffs walks slowly toward the round table holding a red bowl of soup in both hands. Snow falls slowly, the windows glow amber, the fur moves softly. Gentle, slightly bouncy motion like a 3D animated film. Keep the house, the character design, the colors and the proportions unchanged: same three eyes, cat ears, round black nose. No morphing, no flicker, no new characters, no talking, no text.
+
+PROMPT DE MOVIMIENTO v2 (problema de la v1: la puerta se abre con NODI quieto y recien despues empieza a caminar):
+
+Slow, smooth camera push-in toward the round red front door of the plush house at sunset. In the first two seconds the door swings open softly from inside. The small ice-blue furry monster with the red scarf and red earmuffs is already walking when the door starts to open: we catch him mid-step, in the middle of his walk, his body bobbing gently with each step. He keeps walking at a steady pace toward the round table, holding a red bowl of soup in both hands, and never stops or stands still, from the first moment he is visible until the end of the shot. Snow falls slowly, the windows glow amber, the fur moves softly. Gentle, slightly bouncy motion like a 3D animated film. Keep the house, the character design, the colors and the proportions unchanged: same three eyes, cat ears, round black nose. No morphing, no flicker, no new characters, no talking, no text, no pause before walking, no frozen character.
+
+REGISTRO (completar):
+- Fecha:
+- Modelo usado (Standard v2 / Fast / Pro):
+- Duracion y creditos gastados:
+- Resultado (nombre del mp4):
+- Comparacion con Flow: consistencia de NODI, puerta, camara, nieve:

@@ -13,6 +13,10 @@ El documento de proceso completo (concepto, moodboard, storyboard, audio,
 sistema visual, web y reflexión) está en el Figma del grupo, página
 **"pdf proceso final"**.
 
+## Piezas
+
+- **Presentación final:** [Figma · Presentación final IA](https://www.figma.com/design/yQEuckCNt2zWFAjEst9glF/Presentacion-final-IA?node-id=0-1)
+
 ## Qué hay en esta carpeta
 
 | Archivo | Qué es |

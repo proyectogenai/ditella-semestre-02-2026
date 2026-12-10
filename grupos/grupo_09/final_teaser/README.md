@@ -23,6 +23,7 @@ parcial: lo que pasó antes de que Nodi salga a buscar a su familia.
 | [proceso/](proceso/PROCESO.md) | Línea de tiempo, flujo de trabajo, errores y decisiones, y frames de prueba en `imagenes/` |
 | [prompts/](prompts/README.md) | El historial completo de prompts, en inglés y tal cual se usaron, en tres etapas |
 | [dossier/](dossier/) | Imágenes del dossier (portada, portadillas de Nodi director y fondo del "¡Gracias!"). El PDF se suma cuando esté la versión final |
+| [presentacion/](presentacion/) | La presentación para la clase (PowerPoint) |
 | [web/](web/index.html) | La web "El mundo de Nodi", pieza extra del universo |
 
 Los videos no se

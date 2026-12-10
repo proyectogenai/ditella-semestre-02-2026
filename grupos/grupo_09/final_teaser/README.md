@@ -19,12 +19,13 @@ parcial: lo que pasó antes de que Nodi salga a buscar a su familia.
 | --- | --- |
 | [skill/monstrix-video/](skill/monstrix-video/SKILL.md) | La skill director de video: guion, storyboard y prompts de frame y de video. Tiene su propia identidad visual (`references/identidad.md`) y las referencias de los personajes (`assets/`) |
 | [skill/asistente-prompts/](skill/asistente-prompts/SKILL.md) | El asistente de prompts que usamos desde el 20/11: un solo archivo de contexto (`CONTEXTO_PROMPTS.md`) con reglas de toma, bloques fijos y fichas |
-| [historia/](historia/) | Guion y storyboard finales de la etapa de tomas, sus versiones anteriores y el storyboard v1 (una imagen por toma y la lámina completa) |
+| [historia/](historia/) | Guion y storyboard de la etapa de tomas con sus versiones, el storyboard v1 y el [storyboard final](historia/storyboard-final/): 37 cuadros, 4 láminas y `storyboard.csv` con tiempos y descripción de cada toma |
 | [proceso/](proceso/PROCESO.md) | Línea de tiempo, flujo de trabajo, errores y decisiones, y frames de prueba en `imagenes/` |
 | [prompts/](prompts/README.md) | El historial completo de prompts, en inglés y tal cual se usaron, en tres etapas |
+| [dossier/](dossier/) | Imágenes del dossier (portada, portadillas de Nodi director y fondo del "¡Gracias!"). El PDF se suma cuando esté la versión final |
 | [web/](web/index.html) | La web "El mundo de Nodi", pieza extra del universo |
 
-El dossier en PDF se suma cuando esté la versión final. Los videos no se
+Los videos no se
 suben al repo: van linkeados a Drive.
 
 ## Herramientas

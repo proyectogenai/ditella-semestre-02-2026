@@ -9,3 +9,4 @@ Tres etapas, en orden. Los prompts están en inglés y tal cual se usaron.
 | [02-vizcom-90s.md](02-vizcom-90s.md) | 07/12 al 09/12: checklist de 90 s, frames en ChatGPT y video en Vizcom, con los pedidos del grupo y cada corrección |
 | [03-web-minijuegos.md](03-web-minijuegos.md) | Imágenes de los minijuegos de la web |
 | [04-web-figuritas-vizcom.md](04-web-figuritas-vizcom.md) | Animaciones de las figuritas de la web en Vizcom |
+| [05-dossier-imagenes.md](05-dossier-imagenes.md) | 08/12 al 10/12: imágenes del dossier (placa de título, portada, portadillas de Nodi director y fondo del "¡Gracias!") |

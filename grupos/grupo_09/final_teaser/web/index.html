@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El mundo de NODI</title>
 <meta name="claude:search" content="Sitio infantil del universo de la familia Monstrix y su monstruito NODI, en un mundo invernal de felpa. Tiene un mapa ilustrado de los lugares donde NODI busca a su familia, fichas de personajes, un quiz de personalidad y un memotest. Estilo mundo virtual para chicos, colores celeste hielo, lila y rojo.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Bagel Fat One";font-weight:400;font-display:swap;src:url(BagelFatOne-400.woff2) format("woff2")}
+@font-face{font-family:Andika;font-weight:400;font-display:swap;src:url(Andika-400.woff2) format("woff2")}
+@font-face{font-family:Andika;font-weight:700;font-display:swap;src:url(Andika-700.woff2) format("woff2")}
 /* VOICE: juguetón, tierno, como un mundo virtual para chicos que da ganas de recorrer
    IDEA: un pueblo nevado de felpa que se explora como un tablero, con carteles de nieve
    PICTURE: la casa redonda al atardecer con NODI en la puerta; después el mapa ilustrado
@@ -19,22 +20,28 @@
 --band:light-dark(#d6effa,#16284a);--band2:light-dark(#e8e9ff,#1d2450);--line:light-dark(#c9e2f0,#2a3e63)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
-h2{font-size:clamp(30px,4vw,44px)}h3{font-size:21px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Andika,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bagel Fat One",Andika,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0 0 .4em;letter-spacing:.01em}
+h2{font-size:clamp(30px,4vw,44px)}h3{font-size:22px}
+/* títulos tipo cartel de juego */
+.ttl{display:inline-block;font-size:clamp(44px,6.4vw,84px);line-height:.98;color:#fff;--hc:#d9333f;--hd:#8f1d27;transform:rotate(-2.5deg);transform-origin:0 100%;margin:0 0 .25em;
+ text-shadow:4px 0 0 var(--hc),-4px 0 0 var(--hc),0 4px 0 var(--hc),0 -4px 0 var(--hc),3px 3px 0 var(--hc),-3px 3px 0 var(--hc),3px -3px 0 var(--hc),-3px -3px 0 var(--hc),0 9px 0 var(--hd),4px 8px 0 var(--hd),-4px 8px 0 var(--hd),0 14px 22px #2a216040}
+.ttl.v{--hc:#7f5fc9;--hd:#4a3796}.ttl.b{--hc:#2f7fc4;--hd:#1d4f86}
+.kick2{display:inline-block;font:400 clamp(15px,1.4vw,19px) "Bagel Fat One",sans-serif;background:#fff;color:#d9333f;padding:6px 16px 7px;border-radius:99px;box-shadow:0 4px 0 #2a21601f;transform:rotate(2deg);margin:0 0 10px;letter-spacing:.03em}
+.lead{font-size:clamp(17px,1.4vw,21px);font-weight:700}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
-.lead{color:var(--soft);max-width:62ch;margin:0 0 24px}
+.lead{color:var(--soft);max-width:46ch;margin:0 0 24px}
 .note{font-size:13px;color:var(--soft)}
 html{scroll-padding-top:12px;scroll-behavior:smooth}
 button{font:inherit;cursor:pointer;color:inherit}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.btn{min-height:44px;padding:10px 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:800;box-shadow:0 4px 0 #9e1f2a}
+.btn{min-height:46px;padding:10px 22px;border-radius:999px;border:0;background:var(--red);color:#fff;font:400 18px "Bagel Fat One",sans-serif;letter-spacing:.02em;box-shadow:0 5px 0 #9e1f2a}
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #9e1f2a}
 .btn.alt{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line)}
 /* nav integrada al hero */
 .topnav{position:fixed;top:0;right:0;z-index:50;transition:background .3s,box-shadow .3s,margin .3s,padding .3s;border-radius:0 0 0 22px;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:clamp(8px,2.6vw,40px);padding:14px max(3vw,16px)}
 .topnav.solid{background:#ffffffe0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 20px #2a216026;margin:10px;border-radius:99px;padding:2px 22px}
-.topnav a{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:0 4px;color:#2f7fc4;text-decoration:none;font:400 clamp(15px,1.3vw,19px) Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 1px 2px #ffffff66}
+.topnav a{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:0 4px;color:#2f7fc4;text-decoration:none;font:400 clamp(15px,1.3vw,19px) "Bagel Fat One",sans-serif;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 1px 2px #ffffff66}
 .topnav a::after{content:attr(data-t);font-weight:700;height:0;visibility:hidden;overflow:hidden}
 .topnav a:hover,.topnav a:focus-visible{font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 .cartb{position:relative;min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--ice);background:var(--card);font-weight:800}
@@ -49,8 +56,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 
 .hero .txt{position:absolute;left:max(3vw,16px);top:clamp(76px,9vh,110px);z-index:3}
 .hero .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.hero .cta a{text-decoration:none;display:inline-flex;align-items:center}
-.hero h1{white-space:nowrap;font-size:clamp(30px,5.2vw,84px);color:#fff;text-shadow:0 4px 0 #7f73c9,0 8px 24px #4a3c9a66;margin-bottom:.25em}
-.hero p{color:#2a2160;font-size:clamp(15px,1.25vw,19px);font-weight:700;margin:0;text-shadow:0 1px 0 #fff8}
+.hero h1{white-space:nowrap;font-size:clamp(34px,6.6vw,108px);color:#fff;transform:rotate(-2deg);transform-origin:0 100%;--hc:#7f5fc9;--hd:#4a3796;text-shadow:5px 0 0 var(--hc),-5px 0 0 var(--hc),0 5px 0 var(--hc),0 -5px 0 var(--hc),4px 4px 0 var(--hc),-4px 4px 0 var(--hc),4px -4px 0 var(--hc),-4px -4px 0 var(--hc),0 11px 0 var(--hd),5px 10px 0 var(--hd),-5px 10px 0 var(--hd),0 16px 30px #2a216055;margin-bottom:.3em}
+.hero p{display:inline-block;background:#fff;border-radius:99px;padding:6px 18px;box-shadow:0 4px 0 #2a21601f;color:#2a2160;font-size:clamp(16px,1.4vw,21px);font-weight:700;margin:0;text-shadow:0 1px 0 #fff8}
 @media(max-width:900px){.hero .txt{top:118px}.hero h1{font-size:clamp(28px,8.5vw,60px)}}
 .flake{z-index:2;position:absolute;top:-10px;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9;animation:fall linear infinite;pointer-events:none}
 @keyframes fall{to{transform:translate(30px,105vh)}}
@@ -60,7 +67,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 #nodiFly img,#nodiFly svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #nodiFly img{filter:saturate(.9) contrast(.96)}
 #nodiFly .giro{position:absolute;left:-40px;top:0;width:520px;height:639px;background:url(nodi-giro.webp) 0 0/600% 600% no-repeat;opacity:0;filter:saturate(.9) contrast(.96)}#nodiFly.docked #nodiImg,#nodiFly.docked #nodiBod svg{opacity:0}#nodiFly.docked .giro{opacity:1}
-#nodiFly .say{position:absolute;right:92%;bottom:78%;transform-origin:100% 100%;background:#fff;color:#1d3557;font:600 15px Fredoka,sans-serif;padding:8px 12px;border-radius:16px 16px 4px 16px;white-space:nowrap;box-shadow:0 4px 0 #c9e2f0;opacity:0;transition:opacity .25s;pointer-events:none}
+#nodiFly .say{position:absolute;right:92%;bottom:78%;transform-origin:100% 100%;background:#fff;color:#1d3557;font:600 15px "Bagel Fat One",sans-serif;padding:8px 12px;border-radius:16px 16px 4px 16px;white-space:nowrap;box-shadow:0 4px 0 #c9e2f0;opacity:0;transition:opacity .25s;pointer-events:none}
 #nodiFly.talk .say{opacity:1}
 #nodiFly .bod{position:absolute;inset:0}
 #nodiFly .bod.hop{animation:hop .5s ease-out}
@@ -69,10 +76,10 @@ button{font:inherit;cursor:pointer;color:inherit}
 .dock{width:min(100%,320px);aspect-ratio:440/639;margin:40px auto 0}
 .map{position:relative}
 .mapband{position:relative;z-index:0;margin-top:-30vh;padding-top:calc(30vh + clamp(28px,4vw,64px));background:url(fondo-mapa.jpg) center top/cover no-repeat,#d6d0f6}
-.mapband h2,.mapband .lead{color:#2a2160}
+.mapband .lead{color:#2a2160}
 .tip img{display:block;width:min(170px,30vw);aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin:0 auto 6px}
 .tip{position:absolute;z-index:4;transform:translate(-50%,calc(-100% - 8px));background:var(--card);color:var(--ink);border:3px solid var(--c,#91d3eb);border-radius:16px;padding:8px 12px;min-width:150px;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:0 6px 18px #1d355722;text-align:center}
-.tip.below{transform:translate(-50%,8px)}.tip.on{opacity:1}.tip b{display:block;font:600 16px Fredoka,sans-serif}.tip span{font-size:14px;color:var(--soft)}
+.tip.below{transform:translate(-50%,8px)}.tip.on{opacity:1}.tip b{display:block;font:600 16px "Bagel Fat One",sans-serif}.tip span{font-size:14px;color:var(--soft)}
 dialog#placeDlg{border:0;border-radius:28px;padding:0;width:min(980px,94vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}
 dialog#placeDlg::backdrop{background:#1d3557aa}
 .dlgh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px}
@@ -88,7 +95,7 @@ dialog#placeDlg::backdrop{background:#1d3557aa}
 .map{background:var(--card);border-radius:28px;border:3px solid var(--line)}
 .map svg{display:block;width:100%;height:auto;border-radius:25px}
 .pin{cursor:pointer;outline:none}.pin circle.ring{fill:#fff;fill-opacity:0;stroke:#fff;stroke-opacity:0;stroke-width:8;transition:.15s}.pin:hover circle.ring,.pin:focus-visible circle.ring{fill-opacity:.18;stroke-opacity:1;stroke:#fff}.pin.on circle.ring{stroke:var(--red);stroke-opacity:1}
-.pin text{font:700 24px Fredoka,sans-serif;fill:#fff}
+.pin text{font:700 24px "Bagel Fat One",sans-serif;fill:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .chip{min-height:40px;padding:6px 14px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:800}
 .chip[aria-pressed=true]{background:var(--ice);border-color:var(--ice);color:#1d3557}
@@ -96,16 +103,16 @@ dialog#placeDlg::backdrop{background:#1d3557aa}
 /* characters */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
 .deck{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(12px,13vw,210px);margin-top:18px}
-.cards{position:relative;width:min(400px,84vw);height:600px;flex:none}
+.cards{position:relative;width:min(400px,84vw);height:660px;flex:none}
 .fig{position:absolute;inset:0;border-radius:28px;padding:10px;background:linear-gradient(150deg,var(--cc),#fff 55%,var(--cc));box-shadow:0 16px 40px #2a216033;transition:transform .45s cubic-bezier(.3,.8,.3,1),opacity .45s;cursor:pointer;user-select:none}
 .fig .in2{height:100%;border-radius:20px;background:var(--card);display:flex;flex-direction:column;padding:16px 20px 14px;gap:10px}
 .fig .hd{display:flex;align-items:center;justify-content:space-between}
-.fig .hd h3{margin:0;font-size:30px;line-height:1;color:var(--ink)}
+.fig .hd h3{margin:0;font-size:34px;line-height:1;color:var(--ink)}
 .fig .en{display:flex;align-items:center;gap:4px;font-weight:800;font-size:18px;color:#c22a36}.fig .en svg{width:20px;height:20px}
-.fig .art{position:relative;height:220px;flex:none;border-radius:16px;background:radial-gradient(circle at 50% 35%,#fff 0,var(--cc) 75%);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.fig .art{position:relative;height:270px;flex:none;border-radius:16px;background:radial-gradient(circle at 50% 35%,#fff 0,var(--cc) 75%);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
 .fig .art::before{content:'';position:absolute;inset:0;background:radial-gradient(#fff 1.4px,#0000 2px) 0 0/22px 22px,radial-gradient(#fffa 1px,#0000 1.6px) 11px 7px/22px 22px;opacity:.7}
 .fig .art img,.fig .art svg{position:relative;height:92%;width:auto;filter:drop-shadow(0 6px 6px #2a216033)}
-.fig .art .anim{position:absolute;bottom:calc(var(--db)*202.4px);left:calc(50% + var(--dx)*202.4px);height:calc(var(--hr)*202.4px);aspect-ratio:var(--ar);background:var(--src) 0 0/calc(var(--n)*100%) 100% no-repeat;opacity:0;pointer-events:none;filter:drop-shadow(0 6px 6px #2a216033)}
+.fig .art .anim{position:absolute;bottom:calc(var(--db)*248.4px);left:calc(50% + var(--dx)*248.4px);height:calc(var(--hr)*248.4px);aspect-ratio:var(--ar);background:var(--src) 0 0/calc(var(--n)*100%) 100% no-repeat;opacity:0;pointer-events:none;filter:drop-shadow(0 6px 6px #2a216033)}
 .fig.c0 .art .anim{opacity:1;animation:figan 4.2s steps(var(--n),jump-none) infinite}.fig.c0 .art img:has(+.anim){opacity:0}@media(prefers-reduced-motion:reduce){.fig.c0 .art .anim{opacity:0;animation:none}.fig.c0 .art img:has(+.anim){opacity:1}}
 @keyframes figan{to{background-position-x:100%}}
 .fig .tp{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;color:var(--soft)}
@@ -123,7 +130,7 @@ dialog#placeDlg::backdrop{background:#1d3557aa}
 .fig:not(.c0) *{pointer-events:none}
 .darr{position:relative;z-index:5;flex:none;width:52px;height:52px;border-radius:50%;border:0;background:#fff;color:#2f7fc4;box-shadow:0 6px 16px #2a216033;cursor:pointer;display:grid;place-items:center}.darr svg{width:24px;height:24px}.darr:hover{background:#2f7fc4;color:#fff}
 .ddots{display:flex;justify-content:center;gap:8px;margin-top:16px}.ddots button{width:11px;height:11px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}.ddots button[aria-current=true]{background:#2f7fc4;transform:scale(1.25)}
-@media(max-width:600px){.cards{height:640px}.fig .in2{padding:14px 16px}.deck{gap:8px}.fig.cm1,.fig.cp1{opacity:0}.darr{width:44px;height:44px}}
+@media(max-width:600px){.cards{height:690px}.fig .in2{padding:14px 16px}.deck{gap:8px}.fig.cm1,.fig.cp1{opacity:0}.darr{width:44px;height:44px}}
 .fic{background:var(--card);border-radius:24px;padding:16px;text-align:center;border:3px solid transparent}
 .fic svg{width:120px;height:140px}.fic img.pj{height:140px;width:auto;display:block;margin:0 auto}
 .fic .age{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;color:#1d3557}
@@ -145,14 +152,14 @@ dialog#placeDlg::backdrop{background:#1d3557aa}
 .gimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .g-quiz{background-image:url(pj-hermana.webp),radial-gradient(circle at 50% 30%,#fff,#b0bcf5)}.g-mem{background-image:url(pj-papa.webp),radial-gradient(circle at 50% 30%,#fff,#91d3eb)}.g-vest{background-image:url(nodi.webp),radial-gradient(circle at 50% 30%,#fff,#e08dca)}
 .g-quiz,.g-mem,.g-vest{background-size:auto 82%,cover;background-position:50% 100%,center}
-.gtx{padding:18px 22px 22px;display:flex;flex-direction:column;gap:6px;flex:1}.gtx h3{margin:0;font-size:24px;color:var(--ink)}.gtx p{margin:0;color:var(--soft);font-size:15px;flex:1}
-.gbtn{align-self:flex-start;margin-top:10px;background:#d9333f;color:#fff;font:600 16px Fredoka,sans-serif;padding:9px 22px;border-radius:99px;box-shadow:0 4px 0 #a51f2a}
+.gtx{padding:18px 22px 22px;display:flex;flex-direction:column;gap:6px;flex:1}.gtx h3{margin:0;font-size:28px;color:var(--ink)}.gtx p{margin:0;color:var(--soft);font-size:17px;font-weight:700;flex:1}
+.gbtn{align-self:flex-start;margin-top:10px;background:#d9333f;color:#fff;font:400 18px "Bagel Fat One",sans-serif;padding:9px 22px;border-radius:99px;box-shadow:0 4px 0 #a51f2a}
 .gdlg{border:0;border-radius:28px;padding:64px clamp(18px,3vw,40px) 32px;width:min(760px,94vw);max-height:92vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0005}.gdlg.wide{width:min(1100px,94vw)}
 .gdlg.vest{padding:0;width:min(1200px,96vw);height:92vh;overflow:hidden;background:#2a3a96}.gdlg.vest iframe{display:block;width:100%;height:100%;border:0}.gdlg.vest .gx{z-index:2}@media(max-width:700px){.gdlg.vest{padding-top:64px}}
 .gdlg::backdrop{background:#1d3557aa}
 .gx{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#2a2160;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 12px #2a216026}.gx svg{width:20px;height:20px}
 .teaserb{position:relative;text-align:center;padding-top:clamp(80px,12vw,160px);padding-bottom:clamp(80px,12vw,160px);background:linear-gradient(#2a216066,#2a2160aa),url(hero-casa.jpg) center 30%/cover no-repeat;color:#fff}
-.teaserb .kick{font:600 clamp(16px,1.6vw,22px) Fredoka,sans-serif;letter-spacing:.2em;text-transform:uppercase;margin:0 0 6px;color:#fff}
+.teaserb .kick{font:600 clamp(16px,1.6vw,22px) "Bagel Fat One",sans-serif;letter-spacing:.2em;text-transform:uppercase;margin:0 0 6px;color:#fff}
 .teaserb h2{font-size:clamp(38px,6vw,88px);text-transform:uppercase;color:#fff;text-shadow:0 4px 0 #7f73c9,0 8px 24px #1a1440aa;margin:0 0 28px;line-height:1.05}
 .teaserb .btn.big{font-size:20px;padding:16px 34px;text-transform:uppercase;letter-spacing:.06em}
 .prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
@@ -160,7 +167,7 @@ dialog#placeDlg::backdrop{background:#1d3557aa}
 .prod .ph{aspect-ratio:1;border-radius:16px;display:grid;place-items:center;background:var(--band)}
 .prod .ph svg{width:78%;height:78%}.prod .ph{overflow:hidden}.prod .ph img{max-height:88%;max-width:88%;object-fit:contain}
 .prod .cat{font-size:13px;color:var(--soft);font-weight:800}
-.prod .pr{font:600 20px Fredoka,sans-serif;white-space:nowrap}
+.prod .pr{font:600 20px "Bagel Fat One",sans-serif;white-space:nowrap}
 .prod .btn{margin-top:auto}
 .drawer{position:fixed;inset:0 0 0 auto;width:min(400px,100%);background:var(--card);z-index:40;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-10px 0 40px #0003}
 .drawer.open{transform:none}
@@ -169,7 +176,7 @@ dialog#placeDlg::backdrop{background:#1d3557aa}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:10px 0;border-bottom:1px dashed var(--line)}
 .qty{display:flex;align-items:center;gap:6px}.qty button{width:36px;height:36px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:800}
 .drawer footer{padding:16px 18px;border-top:3px solid var(--line)}
-.tot{display:flex;justify-content:space-between;font:600 22px Fredoka,sans-serif;margin-bottom:10px}
+.tot{display:flex;justify-content:space-between;font:600 22px "Bagel Fat One",sans-serif;margin-bottom:10px}
 .scrim{position:fixed;inset:0;background:#0006;z-index:35;display:none}.scrim.open{display:block}
 /* game */
 .mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:560px}
@@ -181,12 +188,94 @@ dialog#placeDlg::backdrop{background:#1d3557aa}
 /* trailer */
 .tv{position:relative;aspect-ratio:16/9;border-radius:28px;overflow:hidden;border:6px solid var(--card);max-width:900px;box-shadow:0 12px 40px #1d355733}
 .tv svg{width:100%;height:100%;display:block}
-.tv .play{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:8px;color:#fff;font:700 clamp(22px,4vw,40px) Fredoka,sans-serif;text-shadow:0 3px 0 #4a5c9a;background:#1d355730;border:0}
-.tv .play span{font-size:15px;font-family:Nunito,sans-serif;font-weight:800}
+.tv .play{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:8px;color:#fff;font:700 clamp(22px,4vw,40px) "Bagel Fat One",sans-serif;text-shadow:0 3px 0 #4a5c9a;background:#1d355730;border:0}
+.tv .play span{font-size:15px;font-family:Andika,sans-serif;font-weight:800}
 .alt-bg{background:var(--band)}.alt-bg2{background:var(--band2)}
 footer.site{background:#1d3557;color:#d6effa;text-align:center;padding:32px 16px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d3557;color:#fff;padding:12px 20px;border-radius:99px;font-weight:800;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+[hidden]{display:none!important}
+
+/* === mapa protagonista === */
+.mapband .in{max-width:1560px}
+.maphd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;margin-bottom:6px}.maphd .lead{margin-bottom:12px}
+.found{display:flex;align-items:center;gap:10px;background:#ffffffd9;border-radius:99px;padding:8px 18px 8px 10px;box-shadow:0 6px 0 #2a21601a;margin-bottom:14px}
+.found .fc{position:relative;width:52px;height:52px;border-radius:50%;background:#e9e6fb;border:3px solid #fff;overflow:hidden;box-shadow:0 2px 6px #2a216022;transition:transform .3s}
+.found .fc img{position:absolute;left:50%;top:6%;height:170%;transform:translateX(-50%);filter:grayscale(1) brightness(1.15);opacity:.35;transition:filter .4s,opacity .4s}
+.found .fc.ok{background:var(--cc)}.found .fc.ok img{filter:none;opacity:1}.found .fc.pop{animation:pop .5s}
+.found .fc.bonus::after{content:'★';position:absolute;right:-2px;bottom:-4px;font-size:16px;color:#f5b400;text-shadow:0 1px 0 #fff}
+.found b{font:400 22px "Bagel Fat One",sans-serif;color:#2a2160;margin-left:6px;white-space:nowrap}
+.mapwrap{grid-template-columns:minmax(0,1fr) clamp(130px,15vw,250px);gap:clamp(8px,2vw,28px);align-items:center}
+.map{justify-self:center;width:min(100%,calc((100svh - 150px)*1.7769));border:clamp(5px,.7vw,10px) solid #fff;border-radius:34px;box-shadow:0 24px 60px #2a216055,0 0 0 3px #b9aef0}
+.map svg{border-radius:26px}
+.pin .bdg{transform-box:fill-box;transform-origin:center;animation:bob 2.2s ease-in-out infinite}
+.pin text{font:400 30px "Bagel Fat One",sans-serif;fill:#fff}
+.pin .pulse{fill:none;stroke:#fff;stroke-width:5;transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
+.pin.done .pulse{display:none}
+.pjpin.sil{filter:brightness(0) invert(1) drop-shadow(0 4px 4px #3b2f7a44);opacity:.92}
+.pjq{font:400 64px "Bagel Fat One",sans-serif;fill:#7f5fc9;pointer-events:none}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-6deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.pin .bdg,.pin .pulse{animation:none}}
+/* === ventana de cada lugar: entra entera en pantalla === */
+dialog#placeDlg{width:min(96vw,calc((92svh - 76px)*1.7769 + 330px));max-height:none;overflow:hidden;background:#fff}
+.pd{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:auto auto}
+.pdh{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 12px 22px}
+.pdh h3{margin:0;font-size:clamp(24px,2.4vw,32px);color:#2a2160}.pdh .st2{font:400 15px "Bagel Fat One",sans-serif;color:#fff;background:var(--pc);padding:4px 12px;border-radius:99px;margin-right:10px}
+.pdh .x{position:static}
+.pimg{position:relative;aspect-ratio:16/9;overflow:hidden;cursor:crosshair;background:#ddd6fb;touch-action:manipulation}
+.pimg>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.hid{all:unset;position:absolute;height:15%;aspect-ratio:var(--ar);transform:translate(-50%,-100%);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hid img{display:block;height:100%;width:100%;pointer-events:none}
+.hid.got{z-index:3;animation:gotit .7s cubic-bezier(.3,1.6,.5,1) forwards}
+.hid.got::before{content:'';position:absolute;left:50%;top:55%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 4px var(--pc),0 0 30px #fff;animation:ring 1.2s ease-out forwards}
+.hid.hint{animation:wig .5s 3}
+@keyframes gotit{0%{transform:translate(-50%,-100%) scale(1)}50%{transform:translate(-50%,-100%) scale(1.8)}100%{transform:translate(-50%,-100%) scale(1.45)}}
+@keyframes ring{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}40%{opacity:1}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes wig{25%{transform:translate(-50%,-100%) rotate(-12deg) scale(1.15)}75%{transform:translate(-50%,-100%) rotate(12deg) scale(1.15)}}
+.miss{position:absolute;transform:translate(-50%,-50%);font:400 18px "Bagel Fat One",sans-serif;color:#fff;background:#2a2160cc;padding:4px 12px;border-radius:99px;pointer-events:none;animation:missa .8s forwards;white-space:nowrap}
+@keyframes missa{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-120%)}}
+.cf{position:absolute;width:12px;height:12px;border-radius:3px;pointer-events:none;z-index:4;animation:cf 1s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.pside{display:flex;flex-direction:column;gap:12px;padding:18px 22px 20px;background:linear-gradient(#fff,#f3f0ff);min-height:0}
+.pside .mis{font:400 clamp(26px,2.3vw,34px)/1.02 "Bagel Fat One",sans-serif;color:var(--pc2);margin:0}
+.pside .sub{margin:0;font-weight:700;color:#4d4a7a;font-size:18px;line-height:1.35}
+.pside .por{flex:1;min-height:90px;display:flex;align-items:flex-end;justify-content:center;gap:2px;position:relative}
+.pside .por img{max-height:100%;max-width:100%;height:clamp(100px,24vh,230px);width:auto;object-fit:contain;transition:filter .4s,transform .4s}
+.pside .por.many img{height:clamp(70px,13vh,130px);max-width:20%}
+.pside .por img.sil{filter:brightness(0) invert(1) drop-shadow(0 0 2px #9a90d8)}
+.pside .por img.ok{animation:pop .5s}
+.pside .cnt{font:400 18px "Bagel Fat One",sans-serif;color:#2a2160;text-align:center;margin:0}
+.pnav{display:flex;gap:8px;align-items:center}
+.pnav .btn{flex:1}.pnav .sm{flex:none;width:46px;padding:0;display:grid;place-items:center}.pnav .sm svg{width:20px;height:20px}
+.hintb{background:#fff;color:#7f5fc9;box-shadow:0 5px 0 #d8d0f6;border:2px solid #d8d0f6}
+.pside .ok-txt{margin:0;font-weight:700;font-size:18px;color:#2a2160;line-height:1.35}
+@media(max-width:860px){dialog#placeDlg{width:96vw;max-height:94svh;overflow:auto}.pd{grid-template-columns:1fr}.pside{padding:14px 16px 16px;gap:8px}.pside .por{min-height:0;flex:none}.pside .por img{height:min(110px,14svh)}.pside .por.many img{height:min(70px,9svh)}.pside .mis{font-size:24px}.pside .sub,.pside .ok-txt{font-size:16px}.hid{height:17%}}
+@media(max-width:820px){.mapwrap{grid-template-columns:1fr}.map{width:100%}}
+
+/* === juego de unir === */
+.found{display:block;border-radius:28px;padding:12px 16px 14px}
+.trh{margin:0 0 8px;font:400 18px "Bagel Fat One",sans-serif;color:#2a2160;display:flex;justify-content:space-between;gap:12px}.trh b{margin:0;font-size:18px;color:#d9333f}
+.toks{display:flex;gap:10px;flex-wrap:wrap}
+.tok{all:unset;box-sizing:border-box;cursor:grab;touch-action:none;display:flex;flex-direction:column;align-items:center;gap:2px;width:78px;-webkit-tap-highlight-color:transparent;user-select:none}
+.tok .ti{position:relative;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,var(--cc));border:4px solid #fff;box-shadow:0 5px 0 #2a21601f;overflow:hidden;transition:transform .2s}
+.tok .ti img{position:absolute;left:50%;top:8%;height:150%;transform:translateX(-50%);pointer-events:none}
+.tok .tn{font:400 14px "Bagel Fat One",sans-serif;color:#2a2160}
+.tok:hover .ti,.tok:focus-visible .ti{transform:translateY(-4px) rotate(-4deg)}.tok.sel .ti{box-shadow:0 0 0 4px #d9333f,0 5px 0 #2a21601f;transform:scale(1.08)}
+.tok.drag{opacity:.35}.tok.ok{cursor:default}.tok.ok .ti{opacity:.3;filter:grayscale(1)}.tok.ok .ti::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font:400 34px "Bagel Fat One",sans-serif;color:#3fae5a}
+.tok.no .ti{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;margin:-70px 0 0 -45px;width:90px;height:110px;filter:drop-shadow(0 10px 10px #2a216055)}.ghost img{width:100%;height:100%;object-fit:contain}
+.map{position:relative}.map .miss{z-index:5}.miss.yes{background:#3fae5a}
+.pin.over circle.ring{fill-opacity:.3;stroke-opacity:1;stroke:#d9333f}
+.pimg.nogame{cursor:default}
+.pside .qq{display:grid;place-items:center;width:clamp(90px,16vh,150px);aspect-ratio:1;border-radius:50%;border:6px dashed var(--pc);font:400 clamp(50px,9vh,90px) "Bagel Fat One",sans-serif;color:var(--pc);background:#fff}
+@media(max-width:860px){.pside .qq{width:80px;font-size:46px}.tok{width:48px}.tok .ti{width:46px;height:46px;border-width:3px}.tok .tn{font-size:12px}.toks{gap:4px;justify-content:space-between}}
+
+.lens{position:absolute;z-index:3;border-radius:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;border:5px solid #fff;box-shadow:0 0 0 4px var(--pc),0 18px 40px #2a216066;background-repeat:no-repeat;transition:opacity .18s,transform .25s cubic-bezier(.3,1.5,.5,1)}
+.lens.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.lens b{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);white-space:nowrap;font:400 16px "Bagel Fat One",sans-serif;font-weight:400;color:#fff;background:#2a2160;padding:4px 12px;border-radius:99px}
 </style>
 </head>
 <body>
@@ -210,34 +299,32 @@ footer.site{background:#1d3557;color:#d6effa;text-align:center;padding:32px 16px
 </header>
 
 <section class="band mapband" id="mapa"><div class="in">
-  <h2>El mapa de la búsqueda</h2>
-  <p class="lead">La familia se despertó tarde y cada uno salió corriendo a lo suyo. Se olvidaron de NODI, que seguía dormido. Cuando se despierta, la casa está vacía y sale a recorrer la aldea para encontrarlos. Pasá por cada parada y tocala para entrar al lugar.</p>
+  <div class="maphd"><div><p class="kick2">¡A buscar!</p><br><h2 class="ttl">El mapa de la búsqueda</h2>
+  <p class="lead">La familia se fue apurada y se olvidó de NODI. ¡Entrá a cada lugar y encontralos!</p></div>
+  <div class="found" id="found" aria-live="polite"></div></div>
   <div class="mapwrap">
     <div class="map"><svg id="mapSvg" viewBox="0 0 1672 941" role="img" aria-label="Mapa del pueblo nevado con los lugares de la búsqueda"></svg><div class="tip" id="tip" aria-hidden="true"></div></div>
     <div class="dock" id="nodiDock" aria-hidden="true"></div>
   </div>
-  <p class="note">Recorrido en el orden del libro "Buscando a NODI".</p>
 </div></section>
 
 <section class="band alt-bg" id="familia"><div class="in">
-  <h2>La familia Monstrix</h2>
-  <p class="lead">Seis monstruos de felpa con tres ojos, orejas de gato y algo rojo encima, y una amiga rosa. Juntá las figuritas y conocé sus poderes.</p>
+  <p class="kick2">Figuritas</p><br><h2 class="ttl v">La familia Monstrix</h2>
+  <p class="lead">Seis monstruos de felpa y una amiga. ¡Pasá las figuritas!</p>
   <div class="deck" id="deck"><button class="darr prev" id="dPrev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="cards" id="fichas" aria-live="polite"></div><button class="darr next" id="dNext" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="ddots" id="dDots"></div>
 </div></section>
 
 <section class="band" id="jugar"><div class="in">
-  <h2>Minijuegos</h2>
-  <p class="lead">Elegí un juego y pasá un rato en la aldea de felpa.</p>
+  <p class="kick2">¡A jugar!</p><br><h2 class="ttl b">Minijuegos</h2>
   <div class="games">
-    <button class="game" data-open="dlgQuiz"><div class="gimg g-quiz"><img src="game-quiz.jpg" alt="" onerror="this.remove()"></div><div class="gtx"><h3>¿Qué Monstrix sos?</h3><p>Seis preguntas para descubrir a qué miembro de la familia te parecés.</p><span class="gbtn">Jugar</span></div></button>
-    <button class="game" data-open="dlgMem"><div class="gimg g-mem"><img src="game-memo.jpg" alt="" onerror="this.remove()"></div><div class="gtx"><h3>Memotest</h3><p>Encontrá los pares de cada Monstrix antes de que se vayan sin NODI.</p><span class="gbtn">Jugar</span></div></button>
-    <button class="game" data-open="dlgVest"><div class="gimg g-vest"><img src="game-vestir.jpg" alt="" onerror="this.remove()"></div><div class="gtx"><h3>Vestir a NODI</h3><p>Probale bufandas, gorros y orejeras para que salga abrigado a buscar a su familia.</p><span class="gbtn">Jugar</span></div></button>
+    <button class="game" data-open="dlgQuiz"><div class="gimg g-quiz"><img src="game-quiz.jpg" alt="" onerror="this.remove()"></div><div class="gtx"><h3>¿Qué Monstrix sos?</h3><p>¿A quién de la familia te parecés?</p><span class="gbtn">Jugar</span></div></button>
+    <button class="game" data-open="dlgMem"><div class="gimg g-mem"><img src="game-memo.jpg" alt="" onerror="this.remove()"></div><div class="gtx"><h3>Memotest</h3><p>Dalo vuelta y encontrá los pares.</p><span class="gbtn">Jugar</span></div></button>
+    <button class="game" data-open="dlgVest"><div class="gimg g-vest"><img src="game-vestir.jpg" alt="" onerror="this.remove()"></div><div class="gtx"><h3>Vestir a NODI</h3><p>Abrigalo para salir a la nieve.</p><span class="gbtn">Jugar</span></div></button>
   </div>
 </div></section>
 
 <dialog class="gdlg" id="dlgQuiz" aria-labelledby="qT"><button class="gx" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
   <h2 id="qT">¿Qué miembro de la familia Monstrix sos?</h2>
-  <p class="lead">Seis preguntas, sin respuestas incorrectas.</p>
   <div class="quiz" id="quizBox"></div>
 </dialog>
 
@@ -246,7 +333,7 @@ footer.site{background:#1d3557;color:#d6effa;text-align:center;padding:32px 16px
   <div class="gamewrap">
   <div>
     <h2 id="mT">Memotest de la familia</h2>
-    <p class="lead">Encontrá los pares de cada Monstrix. NODI siempre se queda último.</p>
+    <p class="lead">Encontrá los pares.</p>
     <p><b id="moves">0</b> movimientos · <b id="pairs">0</b> de 6 pares</p>
     <button class="btn alt" id="reMem">Mezclar de nuevo</button>
   </div>
@@ -340,15 +427,46 @@ const P=[
  {id:'tienda',n:'Tienda de ropa',x:1345,y:445,r:110,who:['amiga'],opt:1,d:'Una boutique redonda con un perchero gigante sobre ruedas, montañas de ropa doblada, un carrete de hilo que cruza toda la tienda y bufandas que se anudan solas. Parada opcional: acá está Janu, la mejor amiga de NODI.',col:'#e08dca'},
  {id:'estacion',n:'Gran estación',x:1360,y:730,r:150,who:['mama','papa','hermana','hermano','abuelo'],d:'El hall enorme con arcos de felpa, una locomotora de felpa, una montaña de valijas, un reloj gigante y un puente peatonal. Acá se reencuentran todos, cada uno en su rincón.',col:'#d9333f'}
 ];
+const PARTS={
+casa:[[18,32,8,'Mesa de la familia'],[33,50,8,'Valijas abiertas'],[35,24,7,'Cocina'],[70,24,7,'Cama de Mamá y Papá'],[57,33,6,'Cuarto de Bayle'],[86,35,6,'Cuarto del Abuelo'],[60,62,6,'Cuarto de NODI'],[76,67,6,'Cuarto de Sofand'],[15,62,7,'Sillón']],
+mercado:[[18,50,12,'Toldo gigante'],[30,22,7,'Pirámide de frutas'],[72,35,9,'Olla de sopa'],[88,20,8,'Ovillo gigante'],[52,42,6,'Carrito'],[82,63,10,'Puesto de telas'],[57,62,6,'Canastas']],
+hielo:[[18,45,11,'Máquina de corte'],[57,22,6,'Grúa acolchada'],[34,18,6,'Torre'],[63,45,9,'Cinta de hielo'],[80,52,10,'Cabaña refugio'],[44,84,6,'Trineos'],[90,22,6,'Bobina de soga']],
+parque:[[15,22,9,'Pista de patinaje'],[31,30,7,'Tobogán'],[50,45,12,'Calesita'],[80,20,11,'Laberinto'],[78,65,11,'Fortaleza de nieve'],[17,82,7,'Hamacas'],[13,52,8,'Laguna'],[50,12,9,'Casitas']],
+uni:[[39,50,8,'Globo terráqueo'],[27,45,6,'Escalera de libros'],[55,47,6,'Pizarrón'],[13,45,5,'Biblioteca'],[82,22,6,'Aula'],[83,82,7,'Aula grande'],[37,27,5,'Mesas de estudio']],
+museo:[[32,48,9,'Mamut de peluche'],[50,48,8,'Huevo gigante'],[52,22,9,'Rampa espiral'],[50,75,10,'Mapa enorme'],[71,42,5,'Fuente de bolitas']],
+tienda:[[50,25,9,'Perchero gigante'],[32,65,6,'Carrete de hilo'],[47,60,6,'Bufanda con moño'],[60,70,8,'Mesa de costura'],[36,46,5,'Mesita de botones'],[70,60,5,'Pilas de ropa'],[25,40,6,'Percheros']],
+estacion:[[50,25,6,'Reloj gigante'],[50,50,11,'Montaña de valijas'],[32,55,7,'Kiosco'],[77,40,5,'Locomotora'],[67,28,7,'Cúpula'],[27,30,8,'Puente'],[45,82,7,'Bancos'],[52,70,10,'Carritos de valijas']]};
+const CLUE={mercado:'Alguien llena su cartera roja de manzanas y ciruelas.',hielo:'Alguien muy fuerte carga bloques de hielo con la grúa.',parque:'Alguien baila con su tutú en la pista de patinaje.',uni:'Alguien estudia entre pilas de libros de felpa.',museo:'Alguien mira el mamut y se acuerda de viejas historias.',tienda:'Alguien se prueba bufandas. ¿Será una amiga de NODI?'};
+const got=new Set(),FAM=['mama','papa','hermana','hermano','abuelo'],HOME={mama:'mercado',papa:'hielo',hermana:'parque',hermano:'uni',abuelo:'museo',amiga:'tienda'},TOK=['abuelo','hermana','mama','amiga','hermano','papa'];
+const allFam=()=>FAM.every(k=>got.has(k));
+const done=id=>id==='casa'||(id==='estacion'?allFam():got.has(P.find(q=>q.id===id).who[0]));
+let pick=null;
+function drawFound(){const n=got.size;
+ $('#found').innerHTML=`<p class="trh">Arrastrá a cada uno a su lugar <b>${n} de 6</b></p><div class="toks">`+TOK.map(k=>`<button class="tok ${got.has(k)?'ok':''} ${pick===k?'sel':''}" data-k="${k}" style="--cc:${C[k].c}" ${got.has(k)?'disabled':''} aria-label="${C[k].n}${got.has(k)?', ya está en su lugar':''}"><span class="ti"><img src="${CHARIMG[k][0]}" alt="" draggable="false"></span><span class="tn">${C[k].n}</span></button>`).join('')+'</div>';
+ $('#found').querySelectorAll('.tok:not(.ok)').forEach(t=>t.onpointerdown=e=>dragTok(e,t.dataset.k,t))}
+function pinAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('.pin'):null}
+function dragTok(e,k,t){e.preventDefault();const x0=e.clientX,y0=e.clientY;let g=null,over=null;
+ const mv=ev=>{if(!g&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>6){g=document.createElement('div');g.className='ghost';g.innerHTML=`<img src="${CHARIMG[k][0]}" alt="">`;document.body.appendChild(g);t.classList.add('drag')}
+  if(g){g.style.transform=`translate(${ev.clientX}px,${ev.clientY}px)`;g.style.visibility='hidden';const pn=pinAt(ev.clientX,ev.clientY);g.style.visibility='';if(pn!==over){over&&over.classList.remove('over');over=pn;over&&over.classList.add('over')}}};
+ const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);t.classList.remove('drag');
+  if(g){g.remove();over&&over.classList.remove('over');if(over)tryMatch(k,over.dataset.id,ev.clientX,ev.clientY)}
+  else{pick=pick===k?null:k;drawFound();if(pick)toast('Ahora tocá su lugar en el mapa')}};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
+function tryMatch(k,id,cx,cy){pick=null;const map=$('.map'),r=map.getBoundingClientRect();
+ if(HOME[k]===id){got.add(k);drawFound();drawMap();setSel(id);place();confetti(map,cx-r.left,cy-r.top,30);
+  const m=document.createElement('span');m.className='miss yes';m.textContent='¡Sí! '+C[k].n;m.style.left=(cx-r.left)+'px';m.style.top=(cy-r.top)+'px';map.appendChild(m);setTimeout(()=>m.remove(),1100);
+  if(got.size===6){setTimeout(()=>{confetti(map,r.width/2,r.height/2,70);toast('¡Unidos todos! Ahora se encuentran en la Gran estación')},500)}}
+ else{drawFound();const m=document.createElement('span');m.className='miss';m.textContent=['¡Ahí no!','¡Probá otro lugar!','Mmm... no'][Math.floor(Math.random()*3)];m.style.left=(cx-r.left)+'px';m.style.top=(cy-r.top)+'px';map.appendChild(m);setTimeout(()=>m.remove(),900);
+  const tk=$(`#found .tok[data-k="${k}"]`);tk&&(tk.classList.remove('no'),void tk.offsetWidth,tk.classList.add('no'))}}
 let sel='casa';
 function drawMap(){
- const pins=P.map((p,i)=>{const bx=p.x+p.r*.72,by=p.y-p.r*.72;return `<g class="pin ${p.id===sel?'on':''}" data-id="${p.id}" tabindex="0" role="button" aria-label="${p.n}">
+ const pins=P.map((p,i)=>{const bx=p.x+p.r*.72,by=p.y-p.r*.72,dn=done(p.id);return `<g class="pin ${p.id===sel?'on':''} ${dn?'done':''}" data-id="${p.id}" tabindex="0" role="button" aria-label="${p.n}${dn?', completado':''}">
   <circle class="ring" cx="${p.x}" cy="${p.y}" r="${p.r}"/>
-  <circle cx="${bx}" cy="${by}" r="22" fill="${p.col}" stroke="#fff" stroke-width="4"/><text x="${bx}" y="${by+8}" text-anchor="middle">${i+1}</text></g>`}).join('');
- const chars=P.filter(p=>p.id!=='estacion'&&CHARIMG[p.who[0]]).map(p=>{const [src,w,h]=CHARIMG[p.who[0]],H=p.r*1.25,W=H*w/h;return `<image class="pjpin" href="${src}" x="${p.x-p.r*.95-W/2}" y="${p.y+p.r*.55-H}" width="${W}" height="${H}" pointer-events="none"/>`}).join('');
+  <g class="bdg" style="animation-delay:${-i*.27}s"><circle class="pulse" cx="${bx}" cy="${by}" r="30"/><circle cx="${bx}" cy="${by}" r="30" fill="${dn?'#3fae5a':p.col}" stroke="#fff" stroke-width="5"/>${dn?`<path d="M${bx-12} ${by} l8 9 l16 -18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`:`<text x="${bx}" y="${by+11}" text-anchor="middle">${i+1}</text>`}</g></g>`}).join('');
+ const chars=P.filter(p=>p.id!=='estacion'&&CHARIMG[p.who[0]]).map(p=>{const k=p.who[0],[src,w,h]=CHARIMG[k],H=p.r*1.25,W=H*w/h,X=p.x-p.r*.95-W/2,Y=p.y+p.r*.55-H,ok=done(p.id);return ok?`<image class="pjpin" href="${src}" x="${X}" y="${Y}" width="${W}" height="${H}" pointer-events="none"/>`:`<g pointer-events="none"><circle cx="${X+W/2}" cy="${Y+H*.6}" r="38" fill="#fff" stroke="${p.col}" stroke-width="6" stroke-dasharray="10 8"/><text class="pjq" x="${X+W/2}" y="${Y+H*.6+22}" text-anchor="middle">?</text></g>`}).join('');
  $('#mapSvg').innerHTML=`<image href="mapa.jpg" width="1672" height="941"/>${chars}${pins}`;
  document.querySelectorAll('.pin').forEach(g=>{const id=g.dataset.id;
-  g.onclick=()=>openPlace(id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPlace(id)}};
+  g.onclick=e=>{if(pick){const b=g.getBoundingClientRect();tryMatch(pick,id,e.clientX||b.left+b.width/2,e.clientY||b.top+b.height/2)}else openPlace(id)};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPlace(id)}};
   g.onmouseenter=g.onfocus=()=>showTip(id);g.onmouseleave=g.onblur=hideTip});
 }
 /* imágenes: se completan cuando estén (vista desde arriba de cada lugar y poses de NODI) */
@@ -369,16 +487,28 @@ function setSel(id){if(id===sel)return;sel=id;document.querySelectorAll('.pin').
  $('#nodiImg').src=POSES[id]||'nodi.webp';$('#nodiBod svg').style.display=POSES[id]?'none':'';
  if(typeof place==='function')place()}
 const dlg=$('#placeDlg');
+const ARR=d=>`<svg viewBox="0 0 24 24"><path d="${d?'M9 5l7 7-7 7':'M15 5l-7 7 7 7'}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function openPlace(id){setSel(id);const p=P.find(q=>q.id===id),i=P.indexOf(p);hideTip();
- const img=PLACEIMG[id]?`<img src="${PLACEIMG[id]}" alt="${p.n} visto desde arriba">`:`<svg viewBox="0 0 1600 900" aria-hidden="true"><rect width="1600" height="900" fill="${p.col}" opacity=".25"/>${Array.from({length:30},(_,k)=>`<circle cx="${(k*211)%1600}" cy="${(k*137)%900}" r="${40+k%4*20}" fill="#fff" opacity=".5"/>`).join('')}<text x="800" y="470" text-anchor="middle" style="font:600 52px Fredoka,sans-serif;fill:#1d3557">${p.n} desde arriba</text><text x="800" y="530" text-anchor="middle" style="font:400 30px Nunito,sans-serif;fill:#4d6a8c">imagen en preparación</text></svg>`;
- dlg.innerHTML=`<div class="dlgh"><div><p class="note" style="margin:0">Parada ${i+1} de ${P.length}${p.opt?' · opcional':''}</p><h3 id="dlgT" style="margin:0">${p.n}</h3></div><button class="btn alt" id="dlgX">Cerrar</button></div>
- <div class="dlgimg">${img}</div>
- <div class="dlgb"><div class="who">${p.who.map(k=>charHTML(k)).join('')}</div><div><p style="margin:0 0 6px"><b>${findTxt(p)}</b></p><p style="margin:0">${p.d}</p></div></div>
- <div class="dlgf"><button class="btn alt" id="dlgP" ${i?'':'disabled'}>Anterior</button><button class="btn" id="dlgN" ${i<P.length-1?'':'disabled'}>Siguiente parada</button></div>`;
+ const k0=p.who[0],ok=done(id),many=id==='estacion',ks=many?FAM:[k0];
+ const mis=id==='casa'?'NODI se despierta solo':many?(ok?'¡Todos juntos!':'Acá se reúnen todos'):(ok?C[k0].n:'¿Quién está acá?');
+ const txt=id==='casa'||ok?DOING[id]:many?'Primero llevá a cada uno a su lugar en el mapa.':CLUE[id];
+ dlg.innerHTML=`<div class="pd" style="--pc:${p.col};--pc2:${id==='casa'?'#2f7fc4':'#2a2160'}"><div class="pdh"><h3 id="dlgT"><span class="st2">${i+1}</span>${p.n}</h3><button class="gx x" id="dlgX" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+ <div class="pimg nogame" id="pimg"><img src="${PLACEIMG[id]}" alt="${p.n} visto desde arriba" draggable="false"><div class="lens" id="lens" aria-hidden="true"><b></b></div></div>
+ <div class="pside"><p class="mis">${mis}</p><p class="${ok?'ok-txt':'sub'}">${txt}</p><div class="por ${many?'many':''}">${ok?ks.map(k=>`<img src="${CHARIMG[k][0]}" alt="${C[k].n}">`).join(''):`<span class="qq">?</span>`}</div>
+ <div class="pnav"><button class="btn alt sm" id="dlgP" aria-label="Parada anterior" ${i?'':'disabled'}>${ARR(0)}</button><button class="btn" id="dlgN" ${i<P.length-1?'':'disabled'}>Siguiente</button></div></div></div>`;
  $('#dlgX').onclick=()=>dlg.close();$('#dlgP').onclick=()=>openPlace(P[i-1].id);$('#dlgN').onclick=()=>openPlace(P[i+1].id);
+ lensOn($('#pimg'),PLACEIMG[id],PARTS[id]||[]);
  if(!dlg.open)dlg.showModal();}
+function lensOn(box,src,parts){const L=box.querySelector('.lens'),lb=L.querySelector('b'),S=1.35;let cur=-1;
+ const at=(cx,cy)=>{const W=box.clientWidth,H=box.clientHeight;let best=-1,bd=1e9;parts.forEach(([x,y,r],j)=>{const d=Math.hypot(cx-x*W/100,cy-y*H/100);if(d<r*W/100&&d<bd){bd=d;best=j}});return best};
+ const show=j=>{if(j===cur)return;cur=j;if(j<0){L.classList.remove('on');return}const W=box.clientWidth,H=box.clientHeight,[x,y,r,n]=parts[j],R=r*W/100,px=x*W/100,py=y*H/100,D=R*2*S;
+  L.style.cssText=`width:${D}px;height:${D}px;left:${px}px;top:${py}px;background-image:url(${src});background-size:${W*S}px ${H*S}px;background-position:${D/2-px*S}px ${D/2-py*S}px`;lb.textContent=n;L.classList.remove('on');void L.offsetWidth;L.classList.add('on')};
+ box.onpointermove=e=>{if(e.pointerType!=='mouse')return;const b=box.getBoundingClientRect();show(at(e.clientX-b.left,e.clientY-b.top))};
+ box.onpointerleave=()=>show(-1);
+ box.onclick=e=>{const b=box.getBoundingClientRect(),j=at(e.clientX-b.left,e.clientY-b.top);show(j===cur?-1:j)}}
+function confetti(el,x,y,n=26){const cs=['#d9333f','#91d3eb','#b39ad1','#ffffff','#e08dca','#f5b400'];for(let j=0;j<n;j++){const c=document.createElement('i');c.className='cf';const a=Math.random()*6.28,d=60+Math.random()*140;c.style.cssText=`left:${x}px;top:${y}px;background:${cs[j%cs.length]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-40}px;--r:${Math.random()*720}deg`;el.appendChild(c);setTimeout(()=>c.remove(),1000)}}
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-drawMap();
+drawMap();drawFound();
 
 /* fichas */
 const CARD={
@@ -393,7 +523,7 @@ const CARD={
 const ANIM={nodi:{n:36,hr:1.0263,ar:.7833,dx:-.409,db:0},papa:{n:36,hr:1.0147,ar:.6633,dx:-.3333,db:0},abuelo:{n:30,hr:1.0144,ar:.7,dx:-.3576,db:-.001},mama:{n:36,hr:1.074,ar:.6733,dx:-.372,db:-.0467},hermana:{n:36,hr:1.008,ar:.75,dx:-.3717,db:-.004},hermano:{n:36,hr:1.0053,ar:.44,dx:-.2204,db:0}};
 const DK=[...K,'amiga'],STN=['Ternura','Fuerza','Velocidad','Ingenio','Sueño'];
 const BOLT='<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>';
-$('#fichas').innerHTML=DK.map((k,i)=>{const c=C[k],[tp,en,ab,st]=CARD[k];return `<article class="fig cx" data-i="${i}" style="--cc:${c.c}" aria-label="Figurita de ${c.n}"><div class="in2"><div class="hd"><h3>${c.n}</h3><span class="en">${BOLT}${en}</span></div><div class="art">${charHTML(k)}${ANIM[k]?`<span class="anim" style="--src:url(anim-${k}.webp);--n:${ANIM[k].n};--hr:${ANIM[k].hr};--ar:${ANIM[k].ar};--dx:${ANIM[k].dx};--db:${ANIM[k].db}"></span>`:''}</div><div class="tp"><b>Tipo ${tp}</b><span>${c.age} años</span></div><div class="ab">${ab.map(([n,v,d])=>`<div><strong><span>${n}</span><span>${v}</span></strong>${d}</div>`).join('')}</div><div class="st">${st.map((v,j)=>`<span>${STN[j]}</span><i style="--v:${v}%"></i>`).join('')}</div></div></article>`}).join('');
+$('#fichas').innerHTML=DK.map((k,i)=>{const c=C[k],[tp,en,ab,st]=CARD[k];return `<article class="fig cx" data-i="${i}" style="--cc:${c.c}" aria-label="Figurita de ${c.n}"><div class="in2"><div class="hd"><h3>${c.n}</h3><span class="en">${BOLT}${en}</span></div><div class="art">${charHTML(k)}${ANIM[k]?`<span class="anim" style="--src:url(anim-${k}.webp);--n:${ANIM[k].n};--hr:${ANIM[k].hr};--ar:${ANIM[k].ar};--dx:${ANIM[k].dx};--db:${ANIM[k].db}"></span>`:''}</div><div class="tp"><b>Tipo ${tp}</b><span>${c.age} años</span></div><div class="ab">${ab.map(([n,v])=>`<div><strong><span>${n}</span><span>${v}</span></strong></div>`).join('')}</div><div class="st">${st.map((v,j)=>`<span>${STN[j]}</span><i style="--v:${v}%"></i>`).join('')}</div></div></article>`}).join('');
 $('#dDots').innerHTML=DK.map((k,i)=>`<button aria-label="${C[k].n}"></button>`).join('');
 let dI=0;const dN=DK.length;
 function dGo(n){dI=(n+dN)%dN;document.querySelectorAll('#fichas .fig').forEach((el,i)=>{let o=(i-dI+dN)%dN;if(o>dN/2)o-=dN;el.className='fig '+(o===0?'c0':o===-1?'cm1':o===1?'cp1':'cx')});document.querySelectorAll('#dDots button').forEach((b,i)=>b.setAttribute('aria-current',i===dI))}
@@ -463,7 +593,7 @@ addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;if(!eyeQ){eyeQ=true
 /* NODI sale de la foto y acompaña al mapa */
 const giro=$('#nodiGiro'),heroBg=$('#heroBg'),heroFam=$('#heroFam'),fly=$('#nodiFly'),say=$('#nodiSay'),spot=$('#nodiSpot'),mapS=$('#mapa'),dock=$('#nodiDock'),still=matchMedia('(prefers-reduced-motion: reduce)');
 const LINES={casa:'¿Mamá...? ¿Papá...?',estacion:'¡Están todos!',tienda:'¡Hola, Janu!'};
-function sayLine(){const p=P.find(q=>q.id===sel);return LINES[sel]||('¡Encontré a '+C[p.who[0]].n+'!')}
+function sayLine(){const p=P.find(q=>q.id===sel),dn=done(sel);if(sel==='casa')return dn?'¡A buscarlos!':'¿Mamá...? ¿Papá...?';if(sel==='estacion')return dn?'¡Están todos!':'¿Estarán acá?';const n=C[p.who[0]].n;return dn?(sel==='tienda'?'¡Hola, Janu!':'¡Encontré a '+n+'!'):'¿Dónde está '+n+'?'}
 const shadow=$('#nodiShadow');
 function place(){
  if(!still.matches){const ps=Math.min(scrollY,innerHeight*1.2);heroBg.style.transform=`translateY(${ps*.4}px)`;heroFam.style.transform=`translateY(${-ps*.15}px)`}
